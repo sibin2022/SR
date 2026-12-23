@@ -1,0 +1,149 @@
+from datetime import datetime, timezone
+
+from fastapi import Depends, FastAPI, HTTPException, Response
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from .config import settings
+from .database import get_db
+from .models import ContactMessage, Investment, Plan, Transaction, User
+from .roi import credit_income, daily_income, lock_user
+from .schemas import (
+    ContactIn, DashboardOut, DepositIn, InvestIn, InvestmentOut, LoginIn, PlanOut,
+    RegisterIn, UserOut,
+)
+from .security import (
+    COOKIE_NAME, DUMMY_HASH, create_token, current_user, hash_password, verify_password,
+)
+
+app = FastAPI(title="Daybook demo API")
+
+
+def start_session(response: Response, user: User) -> None:
+    response.set_cookie(
+        COOKIE_NAME, create_token(user.id), max_age=settings.session_hours * 3600,
+        httponly=True, samesite="lax", secure=settings.cookie_secure,
+    )
+
+
+@app.post("/api/auth/register", response_model=UserOut, status_code=201)
+def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)):
+    user = User(
+        full_name=data.full_name, email=data.email.lower(),
+        password_hash=hash_password(data.password),
+    )
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "An account with this email already exists. Log in instead.")
+    start_session(response, user)
+    return user
+
+
+@app.post("/api/auth/login", response_model=UserOut)
+def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == data.email.lower()))
+    matches = verify_password(data.password, user.password_hash if user else DUMMY_HASH)
+    if user is None or not matches:
+        raise HTTPException(401, "Email or password is incorrect")
+    start_session(response, user)
+    return user
+
+
+@app.post("/api/auth/logout", status_code=204)
+def logout(response: Response):
+    response.delete_cookie(COOKIE_NAME)
+
+
+@app.get("/api/auth/me", response_model=UserOut)
+def me(user: User = Depends(current_user)):
+    return user
+
+
+@app.get("/api/plans", response_model=list[PlanOut])
+def plans(db: Session = Depends(get_db)):
+    return db.scalars(select(Plan).where(Plan.active).order_by(Plan.min_amount)).all()
+
+
+@app.post("/api/contact", status_code=204)
+def contact(data: ContactIn, db: Session = Depends(get_db)):
+    db.add(ContactMessage(**data.model_dump()))
+    db.commit()
+
+
+@app.get("/api/dashboard", response_model=DashboardOut)
+def dashboard(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    user = lock_user(db, user.id)
+    credit_income(db, user)
+    db.commit()
+
+    investments = db.scalars(
+        select(Investment).where(Investment.user_id == user.id).order_by(Investment.id.desc())
+    ).all()
+    active = [i for i in investments if i.status == "active"]
+    total_income = db.scalar(
+        select(func.coalesce(func.sum(Transaction.amount), 0))
+        .where(Transaction.user_id == user.id, Transaction.kind == "income")
+    )
+    recent = db.scalars(
+        select(Transaction).where(Transaction.user_id == user.id)
+        .order_by(Transaction.created_at.desc(), Transaction.id.desc()).limit(50)
+    ).all()
+    return {
+        "user": user,
+        "balance": user.balance,
+        "invested": sum(i.amount for i in active),
+        "daily_income": sum(i.daily_income for i in active),
+        "total_income": total_income,
+        "investments": investments,
+        "transactions": recent,
+    }
+
+
+@app.post("/api/demo-deposit", status_code=204)
+def demo_deposit(
+    data: DepositIn, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
+    """Adds pretend money. Remove this before connecting real payments."""
+    user = lock_user(db, user.id)
+    user.balance += data.amount
+    db.add(Transaction(
+        user_id=user.id, kind="deposit", amount=data.amount,
+        created_at=datetime.now(timezone.utc),
+    ))
+    db.commit()
+
+
+@app.post("/api/investments", response_model=InvestmentOut, status_code=201)
+def invest(data: InvestIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    plan = db.get(Plan, data.plan_id)
+    if plan is None or not plan.active:
+        raise HTTPException(404, "This plan is not available")
+    if not plan.min_amount <= data.amount <= plan.max_amount:
+        raise HTTPException(
+            400, f"{plan.name} accepts {plan.min_amount:,.2f} to {plan.max_amount:,.2f}"
+        )
+
+    user = lock_user(db, user.id)
+    credit_income(db, user)
+    if user.balance < data.amount:
+        raise HTTPException(400, "Your balance is too low. Add demo funds first.")
+
+    now = datetime.now(timezone.utc)
+    investment = Investment(
+        user_id=user.id, plan=plan, amount=data.amount, daily_rate=plan.daily_rate,
+        daily_income=daily_income(data.amount, plan.daily_rate),
+        duration_days=plan.duration_days, started_at=now,
+    )
+    user.balance -= data.amount
+    db.add(investment)
+    db.flush()
+    db.add(Transaction(
+        user_id=user.id, investment_id=investment.id, kind="investment",
+        amount=-data.amount, created_at=now,
+    ))
+    db.commit()
+    return investment

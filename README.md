@@ -1,2 +1,75 @@
-# SR
-SR
+# Daybook: investment dashboard demo
+
+Registration, login, and a dashboard with investment plans and daily income.
+React (Vite) front end, FastAPI back end, PostgreSQL database.
+All balances and returns are pretend.
+
+## First-time setup
+
+You need PostgreSQL, Node.js and Python 3.11 or newer.
+
+1. Open `backend/.env` and replace `change-me` with your PostgreSQL password.
+   If the file is missing, copy `.env.example` to `.env` and also set `SECRET_KEY`.
+2. In PowerShell, from this folder:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m app.init_db
+cd ..\frontend
+npm.cmd install
+```
+
+## Run it
+
+Use two terminals, both starting in this folder.
+
+```powershell
+cd backend
+.venv\Scripts\python -m uvicorn app.main:app --reload
+```
+
+```powershell
+cd frontend
+npm.cmd run dev
+```
+
+Open http://localhost:5173. The API reference is at http://127.0.0.1:8000/docs.
+
+## How daily income works
+
+- Daily income = amount x daily rate / 100, rounded to cents.
+- The first payment comes 24 hours after investing, then every 24 hours.
+- Payments are worked out when the dashboard loads or the user invests. Missed days are caught up.
+- Capital returns to the balance on the last day.
+- To test quickly, set `ROI_DAY_SECONDS=10` in `backend/.env` and restart the back end.
+  This also speeds up existing investments, and income already paid stays paid.
+
+Sample plans are in `backend/app/init_db.py`. They are added only when the plans table is
+empty, so change existing plans in the `plans` table with pgAdmin.
+
+## Public pages
+
+Home, Plans, Token, How it works, About, FAQ, Contact, Risk notice, Terms and Privacy.
+Most of the text is in `frontend/src/pages/InfoPages.jsx`. The home page is `Home.jsx`.
+Contact messages are saved in the `contact_messages` table; no email is sent.
+The DAY token is a sample design and has not been issued.
+
+If you are updating an older copy, run `python -m app.init_db` again to add new tables.
+
+## Tests
+
+```powershell
+cd backend
+.venv\Scripts\python -m pytest
+```
+
+Tests use a separate database, `investment_demo_test`.
+
+## Before using real money
+
+This is a demo. It has no real payments, withdrawals, email verification, password reset,
+login rate limiting, identity checks or admin area. Offering investments to the public
+usually needs a licence, and returns must come from real earnings, never from other
+users' deposits. Get legal advice first.

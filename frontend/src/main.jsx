@@ -1,0 +1,66 @@
+import '@fontsource-variable/instrument-sans'
+import './styles.css'
+import './public.css'
+import { StrictMode, useCallback, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { api } from './api'
+import PublicLayout from './PublicLayout'
+import AuthPage from './pages/AuthPage'
+import Contact from './pages/Contact'
+import Dashboard from './pages/Dashboard'
+import Home from './pages/Home'
+import { About, Faq, HowItWorks, Plans, Privacy, Risk, Terms, Token } from './pages/InfoPages'
+
+function App() {
+  const [user, setUser] = useState(undefined) // undefined = still checking
+  const [error, setError] = useState('')
+  const clearUser = useCallback(() => setUser(null), [])
+
+  useEffect(() => {
+    api('/auth/me').then(setUser).catch((err) => {
+      if (err.status === 401) setUser(null)
+      else setError(err.message)
+    })
+  }, [])
+
+  // Account pages wait for the login check. Public pages show straight away.
+  const whenChecked = (page) => {
+    if (error) return <p className="page-message" role="alert">{error}</p>
+    if (user === undefined) return <p className="page-message">Loading…</p>
+    return page
+  }
+  const guest = (page) => whenChecked(user ? <Navigate to="/dashboard" replace /> : page)
+
+  return (
+    <Routes>
+      <Route element={<PublicLayout user={user} />}>
+        <Route path="/" element={<Home user={user} />} />
+        <Route path="/plans" element={<Plans />} />
+        <Route path="/token" element={<Token />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/faq" element={<Faq />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/risk" element={<Risk />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+      </Route>
+      <Route path="/login" element={guest(<AuthPage key="login" onLogin={setUser} />)} />
+      <Route path="/register" element={guest(<AuthPage key="register" register onLogin={setUser} />)} />
+      <Route
+        path="/dashboard"
+        element={whenChecked(user ? <Dashboard onLogout={clearUser} /> : <Navigate to="/login" replace />)}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>,
+)
