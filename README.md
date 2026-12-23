@@ -67,6 +67,28 @@ cd backend
 
 Tests use a separate database, `investment_demo_test`.
 
+## Host it on Railway
+
+Railway finds the `Dockerfile` and runs the site and API as one service. Missing tables and
+sample plans are created when it starts.
+
+1. In Railway, create a project from this GitHub repo.
+2. Add a PostgreSQL database to the same project. Keep its name as `Postgres`.
+3. In the app service's Variables, open the Raw Editor and add:
+
+```
+DB_HOST=${{Postgres.PGHOST}}
+DB_PORT=${{Postgres.PGPORT}}
+DB_USER=${{Postgres.PGUSER}}
+DB_PASSWORD=${{Postgres.PGPASSWORD}}
+DB_NAME=${{Postgres.PGDATABASE}}
+COOKIE_SECURE=true
+ROI_DAY_SECONDS=86400
+SECRET_KEY=<a new random value of 32 or more characters>
+```
+
+4. Deploy, then create a public address under Settings > Networking > Generate Domain.
+
 ## Before using real money
 
 This is a demo. It has no real payments, withdrawals, email verification, password reset,

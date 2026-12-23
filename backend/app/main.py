@@ -1,6 +1,9 @@
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -147,3 +150,17 @@ def invest(data: InvestIn, user: User = Depends(current_user), db: Session = Dep
     ))
     db.commit()
     return investment
+
+
+# When the site has been built, serve it from here too (used when hosted).
+# During development, Vite serves it instead.
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def site(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
