@@ -15,6 +15,11 @@ class RegisterIn(BaseModel):
     ]
     email: EmailStr
     password: str = Field(min_length=8)
+    reference_code: Annotated[
+        str, StringConstraints(strip_whitespace=True, to_upper=True, max_length=20)
+    ]
+    captcha_token: str = Field(max_length=1000)
+    captcha_code: str = Field(max_length=20)
 
     @field_validator("password")
     @classmethod
@@ -58,6 +63,17 @@ class UserOut(Out):
     email: str
 
 
+class CaptchaOut(BaseModel):
+    token: str
+    image: str
+
+
+class ProfileOut(UserOut):
+    referral_code: str
+    referred_by: str | None  # the referrer's code
+    referrals: int
+
+
 class PlanOut(Out):
     id: int
     name: str
@@ -89,7 +105,7 @@ class TransactionOut(Out):
 
 
 class DashboardOut(BaseModel):
-    user: UserOut
+    user: ProfileOut
     balance: Decimal
     invested: Decimal
     daily_income: Decimal

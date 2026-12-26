@@ -61,7 +61,18 @@ and Privacy. The text and colours follow the AI Rich Maker company presentation.
 Packages are shown as proposals and cannot be bought. The dashboard is a separate practice
 simulator. Contact messages are saved in the `contact_messages` table; no email is sent.
 
-If you are updating an older copy, run `python -m app.init_db` again to add new tables.
+If you are updating an older copy, run `python -m app.init_db` again to add new tables and columns.
+Run `pip install -r requirements.txt` again too.
+
+## Registration and referral links
+
+- A reference code is required to register. `/register` starts with it blank, and a referral
+  link, `/register?ref=CODE`, fills it in.
+- Each user gets a random 8-character registration code. It is also the reference code in
+  their own link, which is on their dashboard under Your profile.
+- For the first user, copy the company referral link from the admin panel. It is based on
+  `SECRET_KEY`, so it changes if that key changes.
+- Captcha codes work once and are remembered in memory, so run a single server process.
 
 ## Admin panel
 

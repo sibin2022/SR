@@ -11,13 +11,28 @@ os.environ["COOKIE_SECURE"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
-from app.database import SessionLocal
+from app.captcha import check_captcha, new_captcha
+from app.database import SessionLocal, engine
 from app.init_db import init_db
 from app.main import app
 from app.models import Investment
+from app.referrals import company_code
 
 PASSWORD = "correct-horse-1"
+
+
+def register(c, **changes):
+    token, code = new_captcha()
+    return c.post("/api/auth/register", json={
+        "full_name": "Test User", "email": f"{uuid4().hex}@example.com", "password": PASSWORD,
+        "reference_code": company_code(),
+        "captcha_token": token, "captcha_code": code} | changes)
+
+
+def profile(c):
+    return c.get("/api/dashboard").json()["user"]
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -29,9 +44,8 @@ def database():
 def client():
     c = TestClient(app)
     c.email = f"{uuid4().hex}@example.com"
-    r = c.post("/api/auth/register", json={
-        "full_name": "Test User", "email": c.email, "password": PASSWORD})
-    assert r.status_code == 201
+    r = register(c, email=c.email)
+    assert r.status_code == 201, r.text
     return c
 
 
@@ -64,12 +78,60 @@ def test_login_logout(client):
 
 
 def test_register_validation(client):
-    body = {"full_name": "Copy", "email": client.email.upper(), "password": PASSWORD}
-    assert client.post("/api/auth/register", json=body).status_code == 409
-    body |= {"email": f"{uuid4().hex}@example.com", "password": "short"}
-    assert client.post("/api/auth/register", json=body).status_code == 422
-    body["password"] = "x" * 73
-    assert client.post("/api/auth/register", json=body).status_code == 422
+    assert register(client, email=client.email.upper()).status_code == 409
+    assert register(client, password="short").status_code == 422
+    assert register(client, password="x" * 73).status_code == 422
+
+
+def test_referral_code_links_users(client):
+    sponsor = profile(client)
+    assert len(sponsor["referral_code"]) == 8 and sponsor["referrals"] == 0
+    assert sponsor["referred_by"] is None
+    friend = TestClient(app)
+    code = sponsor["referral_code"].lower()
+    assert friend.get(f"/api/auth/referral/{code}").status_code == 204
+    assert register(friend, reference_code=code).status_code == 201
+    assert profile(friend)["referred_by"] == sponsor["referral_code"]
+    assert profile(friend)["referral_code"] != sponsor["referral_code"]
+    assert profile(client)["referrals"] == 1
+
+
+def test_registration_needs_a_valid_reference_code():
+    c = TestClient(app)
+    assert c.get("/api/auth/referral/WRONG").status_code == 404
+    for code in ("", "WRONG"):
+        assert register(c, reference_code=code).status_code == 404
+    assert c.get("/api/auth/me").status_code == 401
+
+
+def test_captcha():
+    c = TestClient(app)
+    shown = c.get("/api/auth/captcha").json()
+    assert set(shown) == {"token", "image"} and shown["image"].startswith("data:image/png")
+    token, code = new_captcha()
+    wrong = "111111" if code != "111111" else "222222"
+    assert register(c, captcha_token=token, captcha_code=wrong).status_code == 400
+    assert not check_captcha(token, code)  # a wrong try uses it up
+    token, code = new_captcha()
+    assert check_captcha(token, code) and not check_captcha(token, code)
+    assert register(c, captcha_token="nonsense").status_code == 400
+    assert register(c).status_code == 201
+    assert not check_captcha(c.cookies["session"], "")  # a login token is not a captcha
+
+
+def test_old_users_table_is_updated(client):
+    with engine.begin() as conn:
+        conn.execute(text(
+            "ALTER TABLE users DROP COLUMN referral_code, DROP COLUMN referred_by_id"))
+    init_db()
+    user = profile(client)
+    assert user["email"] == client.email
+    assert len(user["referral_code"]) == 8
+    init_db()
+    assert profile(client) == user
+    with engine.connect() as conn:
+        assert conn.scalar(text(
+            "SELECT count(*) = count(DISTINCT referral_code) FROM users"))
 
 
 def test_forged_session_rejected():
@@ -126,8 +188,7 @@ def test_parallel_requests_cannot_overspend_or_double_pay(client):
 def test_users_only_see_their_own_data(client):
     invest(client)
     other = TestClient(app)
-    other.post("/api/auth/register", json={
-        "full_name": "Other", "email": f"{uuid4().hex}@example.com", "password": PASSWORD})
+    assert register(other).status_code == 201
     d = other.get("/api/dashboard").json()
     assert d["investments"] == [] and d["transactions"] == []
 

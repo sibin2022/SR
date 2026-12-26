@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 # Importing test_api first points the app at the separate test database.
-from test_api import client, database, invest  # noqa: F401
+from test_api import client, database, invest, profile  # noqa: F401
 
 from app.config import settings
 from app.main import app
@@ -68,6 +68,11 @@ def test_users_search(admin, client):  # noqa: F811
     assert [r["email"] for r in rows] == [client.email]
     assert rows[0]["invested"] == "1000.00"
     assert "password_hash" not in rows[0]
+    code = profile(client)["referral_code"]
+    assert admin.get("/api/admin/users", params={"q": code}).json() == rows
+    assert client.get(
+        f"/api/auth/referral/{admin.get('/api/admin/overview').json()['company_code']}"
+    ).status_code == 204
     assert admin.get("/api/admin/users", params={"q": "%"}).json() == []
 
 

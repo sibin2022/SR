@@ -8,11 +8,12 @@ import jwt
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from .config import settings
 from .database import get_db
 from .models import ContactMessage, Investment, Plan, User
+from .referrals import company_code
 from .schemas import Amount, Out, PlanOut
 
 COOKIE_NAME = "admin_session"
@@ -81,6 +82,7 @@ class OverviewOut(BaseModel):
     active_investments: int
     invested: Decimal
     messages: int
+    company_code: str
 
 
 @private.get("/overview", response_model=OverviewOut)
@@ -91,6 +93,7 @@ def overview(db: Session = Depends(get_db)):
         "active_investments": db.scalar(select(func.count(Investment.id)).where(active)),
         "invested": db.scalar(select(func.coalesce(func.sum(Investment.amount), 0)).where(active)),
         "messages": db.scalar(select(func.count(ContactMessage.id))),
+        "company_code": company_code(),
     }
 
 
@@ -98,6 +101,8 @@ class AdminUserOut(Out):
     id: int
     full_name: str
     email: str
+    referral_code: str
+    referred_by: str | None
     balance: Decimal
     invested: Decimal
     created_at: datetime
@@ -105,20 +110,23 @@ class AdminUserOut(Out):
 
 @private.get("/users", response_model=list[AdminUserOut])
 def users(q: Annotated[str, Query(max_length=100)] = "", db: Session = Depends(get_db)):
-    """Newest 200 users, optionally filtered by name or email."""
+    """Newest 200 users, optionally filtered by name, email or registration code."""
+    referrer = aliased(User)
     invested = (
         select(func.coalesce(func.sum(Investment.amount), 0))
         .where(Investment.user_id == User.id, Investment.status == "active")
         .correlate(User).scalar_subquery().label("invested")
     )
     query = select(
-        User.id, User.full_name, User.email, User.balance, User.created_at, invested
-    ).order_by(User.id.desc()).limit(200)
+        User.id, User.full_name, User.email, User.referral_code,
+        referrer.referral_code.label("referred_by"), User.balance, User.created_at, invested,
+    ).outerjoin(referrer, User.referred_by_id == referrer.id).order_by(User.id.desc()).limit(200)
     if q.strip():
         term = q.strip()
         query = query.where(or_(
             User.full_name.icontains(term, autoescape=True),
             User.email.icontains(term, autoescape=True),
+            User.referral_code == term.upper(),
         ))
     return db.execute(query).all()
 

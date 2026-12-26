@@ -11,6 +11,7 @@ import AuthPage from './pages/AuthPage'
 import Contact from './pages/Contact'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
+import Register from './pages/Register'
 import { About, Faq, HowItWorks, Packages, Privacy, Product, Referrals, Risk, Terms } from './pages/InfoPages'
 
 function App() {
@@ -48,8 +49,8 @@ function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
       </Route>
-      <Route path="/login" element={guest(<AuthPage key="login" onLogin={setUser} />)} />
-      <Route path="/register" element={guest(<AuthPage key="register" register onLogin={setUser} />)} />
+      <Route path="/login" element={guest(<AuthPage onLogin={setUser} />)} />
+      <Route path="/register" element={guest(<Register onLogin={setUser} />)} />
       <Route
         path="/dashboard"
         element={whenChecked(user ? <Dashboard onLogout={clearUser} /> : <Navigate to="/login" replace />)}

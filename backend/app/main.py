@@ -9,13 +9,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .admin import router as admin_router
+from .captcha import check_captcha, draw, new_captcha
 from .config import settings
 from .database import get_db
 from .models import ContactMessage, Investment, Plan, Transaction, User
+from .referrals import company_code, find_referrer, new_code
 from .roi import credit_income, daily_income, lock_user
 from .schemas import (
-    ContactIn, DashboardOut, DepositIn, InvestIn, InvestmentOut, LoginIn, PlanOut,
-    RegisterIn, UserOut,
+    CaptchaOut, ContactIn, DashboardOut, DepositIn, InvestIn, InvestmentOut, LoginIn,
+    PlanOut, RegisterIn, UserOut,
 )
 from .security import (
     COOKIE_NAME, DUMMY_HASH, create_token, current_user, hash_password, verify_password,
@@ -32,11 +34,36 @@ def start_session(response: Response, user: User) -> None:
     )
 
 
+def referrer_id(db: Session, code: str) -> int | None:
+    """Id of the user who owns this code, or None for the company code."""
+    if code == company_code():
+        return None
+    referrer = find_referrer(db, code)
+    if referrer is None:
+        raise HTTPException(404, "This reference code is not valid. Check it with the person who invited you.")
+    return referrer.id
+
+
+@app.get("/api/auth/captcha", response_model=CaptchaOut)
+def captcha(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    token, code = new_captcha()
+    return {"token": token, "image": draw(code)}
+
+
+@app.get("/api/auth/referral/{code}", status_code=204)
+def check_referral(code: str, db: Session = Depends(get_db)):
+    referrer_id(db, code.strip().upper())
+
+
 @app.post("/api/auth/register", response_model=UserOut, status_code=201)
 def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)):
+    if not check_captcha(data.captcha_token, data.captcha_code):
+        raise HTTPException(400, "The captcha code is wrong or has expired. Enter the new one.")
     user = User(
         full_name=data.full_name, email=data.email.lower(),
         password_hash=hash_password(data.password),
+        referral_code=new_code(db), referred_by_id=referrer_id(db, data.reference_code),
     )
     db.add(user)
     try:
@@ -98,7 +125,16 @@ def dashboard(user: User = Depends(current_user), db: Session = Depends(get_db))
         .order_by(Transaction.created_at.desc(), Transaction.id.desc()).limit(50)
     ).all()
     return {
-        "user": user,
+        "user": {
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "referral_code": user.referral_code,
+            "referred_by": db.scalar(
+                select(User.referral_code).where(User.id == user.referred_by_id)),
+            "referrals": db.scalar(
+                select(func.count(User.id)).where(User.referred_by_id == user.id)),
+        },
         "balance": user.balance,
         "invested": sum(i.amount for i in active),
         "daily_income": sum(i.daily_income for i in active),

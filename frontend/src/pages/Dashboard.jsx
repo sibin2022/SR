@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, date, money, percent } from '../api'
 import Brand from '../Brand'
 import DayStrip from '../DayStrip'
+import Profile from '../Profile'
 
 const REFRESH_MS = 10_000
 const LABELS = {
@@ -124,6 +125,8 @@ export default function Dashboard({ onLogout }) {
             {note('deposit')}
           </form>
         </section>
+
+        <Profile user={data.user} />
 
         <section>
           <h2>Your practice investments</h2>

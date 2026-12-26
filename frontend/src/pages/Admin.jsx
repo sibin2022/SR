@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, date, money } from '../api'
 import Brand from '../Brand'
+import { CopyLink } from '../Profile'
 
 const TABS = [['users', 'Users'], ['messages', 'Messages'], ['plans', 'Practice plans']]
 
@@ -49,7 +50,7 @@ function Users({ load }) {
       <h2>Users</h2>
       <form className="admin-search" onSubmit={(e) => { e.preventDefault(); search(query) }}>
         <label>
-          Name or email
+          Name, email or registration code
           <input type="search" maxLength={100} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <button className="quiet">Search</button>
@@ -60,12 +61,13 @@ function Users({ load }) {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Name</th><th>Email</th><th className="num">Balance</th><th className="num">Invested</th><th>Joined</th></tr>
+                <tr><th>Name</th><th>Email</th><th>Code</th><th>Referred by</th><th className="num">Balance</th><th className="num">Invested</th><th>Joined</th></tr>
               </thead>
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id}>
                     <td>{u.full_name}</td><td>{u.email}</td>
+                    <td>{u.referral_code}</td><td>{u.referred_by ?? 'Company'}</td>
                     <td className="num">{money(u.balance)}</td><td className="num">{money(u.invested)}</td>
                     <td>{date(u.created_at)}</td>
                   </tr>
@@ -208,6 +210,10 @@ export default function Admin() {
           <div><dt>Pretend money invested</dt><dd>{money(overview.invested)}</dd></div>
           <div><dt>Messages</dt><dd>{overview.messages}</dd></div>
         </dl>
+        <div>
+          <CopyLink label="Company referral link" code={overview.company_code} />
+          <p className="muted">Use this for your first member, or anyone nobody referred. Members have their own links in their profiles.</p>
+        </div>
         <nav className="admin-tabs" aria-label="Admin sections">
           {TABS.map(([id, label]) => (
             <button

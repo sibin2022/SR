@@ -20,6 +20,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     password_hash: Mapped[str] = mapped_column(String(60))
     balance: Mapped[Decimal] = mapped_column(Money, default=Decimal("0"))
+    referral_code: Mapped[str] = mapped_column(String(8), unique=True)
+    # Empty when the user joined with the company code.
+    referred_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

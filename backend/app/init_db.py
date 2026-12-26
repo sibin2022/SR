@@ -6,11 +6,12 @@ from decimal import Decimal
 
 import psycopg
 from psycopg import sql
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from . import models
 from .config import settings
 from .database import Base, SessionLocal, engine
+from .referrals import new_code
 
 # Sample figures only: name, percent per day, days, minimum, maximum
 PLANS = [
@@ -18,6 +19,27 @@ PLANS = [
     ("Steady", "0.03", 60, 1_000, 25_000),
     ("Long term", "0.04", 90, 5_000, 100_000),
 ]
+
+
+# Adds what older copies of the users table are missing. Existing rows are kept.
+ADD_COLUMNS = """
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS referral_code VARCHAR(8),
+    ADD COLUMN IF NOT EXISTS referred_by_id INTEGER REFERENCES users (id);
+CREATE INDEX IF NOT EXISTS ix_users_referred_by_id ON users (referred_by_id);
+CREATE UNIQUE INDEX IF NOT EXISTS users_referral_code_key ON users (referral_code);
+"""
+
+
+def update_users(db) -> None:
+    db.execute(text(ADD_COLUMNS))
+    for user_id in db.scalars(text("SELECT id FROM users WHERE referral_code IS NULL")).all():
+        db.execute(
+            text("UPDATE users SET referral_code = :code WHERE id = :id"),
+            {"code": new_code(db), "id": user_id},
+        )
+    db.execute(text("ALTER TABLE users ALTER COLUMN referral_code SET NOT NULL"))
+    db.commit()
 
 
 def init_db() -> None:
@@ -33,6 +55,7 @@ def init_db() -> None:
 
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
+        update_users(db)
         if db.scalar(select(models.Plan.id).limit(1)) is None:
             db.add_all(
                 models.Plan(

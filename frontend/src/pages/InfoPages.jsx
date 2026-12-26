@@ -126,6 +126,7 @@ const QUESTIONS = [
   ['Can I buy a package now?', 'No. The four tiers and prices are proposals, and their inclusions are still to be confirmed.'],
   ['Does the indicator guarantee profitable trades?', 'No. It supports your own analysis. Signals can be wrong or delayed, and you can lose money.'],
   ['Will a package pay me a daily income?', 'No. A package is a product purchase and does not come with a promised return.'],
+  ['How do I create an account?', 'You need a reference code from a member. Type it into the registration form, or open their referral link to have it filled in.'],
   ['How would referral commissions work?', 'The proposal has four levels based on genuine product sales. Nobody would be paid just for recruiting people.'],
   ['Is the money in the dashboard real?', 'No. The dashboard is a practice simulator with pretend money. Nothing can be paid in or withdrawn.'],
 ]
@@ -163,7 +164,7 @@ export function Terms() {
   return (
     <Page title="Terms" intro="These terms cover the AI Rich Maker demo site only.">
       <Section title="Demo use"><p>Balances and income in the dashboard are pretend. They have no value and cannot be exchanged for money.</p></Section>
-      <Section title="Packages and referrals"><p>Packages are not on sale and the referral programme is not open. Full terms will be published before either starts.</p></Section>
+      <Section title="Packages and referrals"><p>Packages are not on sale and referral commissions are not paid. Referral links and codes are only used to join the demo. Full terms will be published before either starts.</p></Section>
       <Section title="Your account"><p>Keep your password private, and don’t use one that you use on another site.</p></Section>
       <Section title="Availability"><p>The demo may change, stop or be reset, and its data may be deleted.</p></Section>
     </Page>
@@ -173,10 +174,10 @@ export function Terms() {
 export function Privacy() {
   return (
     <Page title="Privacy" intro="What this demo site stores, and why.">
-      <Section title="Your account"><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself.</p></Section>
+      <Section title="Your account"><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself. We also store your registration code and which member referred you.</p></Section>
       <Section title="Your activity"><p>We store your practice deposits, investments and income to show them on your dashboard.</p></Section>
       <Section title="Messages"><p>If you use the contact form, we store your name, email and message so we can reply.</p></Section>
-      <Section title="Who can see it"><p>The site administrator can see names, emails, dashboard balances and contact messages.</p></Section>
+      <Section title="Who can see it"><p>The site administrator can see names, emails, registration codes, who referred whom, dashboard balances and contact messages.</p></Section>
       <Section title="Cookies"><p>We use one cookie, which keeps you logged in. The site has no advertising or tracking cookies.</p></Section>
       <Section title="Your choices"><p>To ask for your data to be deleted, <Link to="/contact">contact us</Link>.</p></Section>
     </Page>
