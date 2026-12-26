@@ -176,6 +176,7 @@ export function Privacy() {
       <Section title="Your account"><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself.</p></Section>
       <Section title="Your activity"><p>We store your practice deposits, investments and income to show them on your dashboard.</p></Section>
       <Section title="Messages"><p>If you use the contact form, we store your name, email and message so we can reply.</p></Section>
+      <Section title="Who can see it"><p>The site administrator can see names, emails, dashboard balances and contact messages.</p></Section>
       <Section title="Cookies"><p>We use one cookie, which keeps you logged in. The site has no advertising or tracking cookies.</p></Section>
       <Section title="Your choices"><p>To ask for your data to be deleted, <Link to="/contact">contact us</Link>.</p></Section>
     </Page>

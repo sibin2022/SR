@@ -63,6 +63,14 @@ simulator. Contact messages are saved in the `contact_messages` table; no email 
 
 If you are updating an older copy, run `python -m app.init_db` again to add new tables.
 
+## Admin panel
+
+Open `/admin`. It shows users and contact messages, and lets you edit the practice plans.
+The login comes from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `backend/.env`.
+
+The local password `admin` does not work on a hosted site. There, set `ADMIN_PASSWORD` to a
+private value of 12 or more characters. Until you do, admin login stays off.
+
 ## Tests
 
 ```powershell
@@ -90,6 +98,8 @@ DB_NAME=${{Postgres.PGDATABASE}}
 COOKIE_SECURE=true
 ROI_DAY_SECONDS=86400
 SECRET_KEY=<a new random value of 32 or more characters>
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=<a private password of 12 or more characters>
 ```
 
 4. Deploy, then create a public address under Settings > Networking > Generate Domain.
@@ -97,6 +107,6 @@ SECRET_KEY=<a new random value of 32 or more characters>
 ## Before using real money
 
 This is a demo. It has no real payments, withdrawals, email verification, password reset,
-login rate limiting, identity checks or admin area. Offering investments to the public
+login rate limiting or identity checks. Offering investments to the public
 usually needs a licence, and returns must come from real earnings, never from other
 users' deposits. Get legal advice first.

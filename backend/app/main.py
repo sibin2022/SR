@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .admin import router as admin_router
 from .config import settings
 from .database import get_db
 from .models import ContactMessage, Investment, Plan, Transaction, User
@@ -21,6 +22,7 @@ from .security import (
 )
 
 app = FastAPI(title="AI RICH MAKER demo API")
+app.include_router(admin_router)
 
 
 def start_session(response: Response, user: User) -> None:

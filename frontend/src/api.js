@@ -1,8 +1,8 @@
-export async function api(path, body) {
+export async function api(path, body, method = body === undefined ? 'GET' : 'POST') {
   let res
   try {
-    res = await fetch(`/api${path}`, body === undefined ? {} : {
-      method: 'POST',
+    res = await fetch(`/api${path}`, body === undefined ? { method } : {
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })

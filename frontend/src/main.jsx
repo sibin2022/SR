@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { api } from './api'
 import Constellation from './Constellation'
 import PublicLayout from './PublicLayout'
+import Admin from './pages/Admin'
 import AuthPage from './pages/AuthPage'
 import Contact from './pages/Contact'
 import Dashboard from './pages/Dashboard'
@@ -53,6 +54,7 @@ function App() {
         path="/dashboard"
         element={whenChecked(user ? <Dashboard onLogout={clearUser} /> : <Navigate to="/login" replace />)}
       />
+      <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

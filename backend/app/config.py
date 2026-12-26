@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     secret_key: str = Field(min_length=32)
     session_hours: int = 12
+    admin_username: str = "admin"
+    admin_password: str = ""  # empty turns the admin panel off
     cookie_secure: bool = False
     roi_day_seconds: int = Field(default=86400, gt=0)
 
