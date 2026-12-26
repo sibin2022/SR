@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api, date, money } from '../api'
+import Brand from '../Brand'
 
 const TABS = [['users', 'Users'], ['messages', 'Messages'], ['plans', 'Practice plans']]
 
@@ -24,12 +24,12 @@ function Login({ onDone }) {
   return (
     <main className="admin-login auth-form">
       <form onSubmit={submit}>
+        <Brand />
         <h1>Admin login</h1>
         <label>Username<input name="username" autoComplete="username" required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         {error && <p className="error" role="alert">{error}</p>}
         <button disabled={busy}>Log in</button>
-        <p><Link to="/">Back to the website</Link></p>
       </form>
     </main>
   )
@@ -191,7 +191,7 @@ export default function Admin() {
   return (
     <>
       <header className="top">
-        <Link to="/" className="brand">AI RICH MAKER</Link>
+        <Brand />
         <p>Admin panel</p>
         <button
           className="quiet who"

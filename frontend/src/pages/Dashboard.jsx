@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api, date, money, percent } from '../api'
+import Brand from '../Brand'
 import DayStrip from '../DayStrip'
 
 const REFRESH_MS = 10_000
@@ -93,7 +93,7 @@ export default function Dashboard({ onLogout }) {
   return (
     <>
       <header className="top">
-        <Link to="/" className="brand">AI RICH MAKER</Link>
+        <Brand />
         <p>Demo, not real money</p>
         <span className="who">{data.user.full_name}</span>
         <button className="quiet" onClick={logout}>Log out</button>

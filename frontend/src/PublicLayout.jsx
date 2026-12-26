@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import Brand from './Brand'
 
 const MENU = [
   ['/product', 'Product'],
@@ -31,7 +32,7 @@ export default function PublicLayout({ user }) {
   return (
     <>
       <header className="site-head">
-        <Link to="/" className="brand">AI RICH MAKER</Link>
+        <Brand />
         <button
           className="quiet menu-button" aria-expanded={open} aria-controls="site-menu"
           onClick={() => setOpen(!open)}
@@ -55,7 +56,7 @@ export default function PublicLayout({ user }) {
 
       <footer className="site-foot">
         <div>
-          <p className="brand">AI RICH MAKER</p>
+          <Brand />
           <p>
             AI Rich Maker is a proposed business and this is a demo site. Packages are not on
             sale, dashboard balances are not real, and trading can result in losses.

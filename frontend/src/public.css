@@ -12,9 +12,9 @@
 .menu-button { display: none; }
 .site-foot > div { padding-bottom: 3rem; }
 .site-foot > div::before { content: ''; display: block; margin-bottom: 2rem; border-top: 1px solid var(--bronze); }
-.site-foot p + p { max-width: 42rem; margin-top: 0.75rem; color: var(--muted); }
+.site-foot p { max-width: 42rem; margin-top: 0.75rem; color: var(--muted); }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 0.625rem 1.5rem; margin-top: 1.5rem; }
-.site-foot a { color: var(--text); }
+.site-foot nav a { color: var(--text); }
 
 /* Home */
 .hero { display: grid; align-content: center; justify-items: start; gap: 1.25rem; min-height: min(42rem, 78vh); padding-block: 3rem; }

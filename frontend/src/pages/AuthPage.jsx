@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import Brand from '../Brand'
 
 export default function AuthPage({ register = false, onLogin }) {
   const [error, setError] = useState('')
@@ -22,7 +23,7 @@ export default function AuthPage({ register = false, onLogin }) {
   return (
     <div className="auth">
       <section className="auth-intro">
-        <Link to="/" className="brand">AI RICH MAKER</Link>
+        <Brand />
         <h1>Trade smarter. Think smarter. Grow together.</h1>
         <p className="lead">AI trading indicators, strategies and education.</p>
         <p>This is a demo. Dashboard balances and income are not real money.</p>
