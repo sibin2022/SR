@@ -20,7 +20,7 @@ from .security import (
     COOKIE_NAME, DUMMY_HASH, create_token, current_user, hash_password, verify_password,
 )
 
-app = FastAPI(title="Daybook demo API")
+app = FastAPI(title="AI RICH MAKER demo API")
 
 
 def start_session(response: Response, user: User) -> None:

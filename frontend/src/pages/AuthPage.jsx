@@ -23,7 +23,7 @@ export default function AuthPage({ register = false, onLogin }) {
   return (
     <div className="auth">
       <section className="auth-intro">
-        <Link to="/" className="brand">Daybook</Link>
+        <Link to="/" className="brand">AI RICH MAKER</Link>
         <div>
           <h1>See what each day pays.</h1>
           <p>Choose a plan, then watch its days fill in as income reaches your balance.</p>

@@ -93,7 +93,7 @@ export default function Dashboard({ onLogout }) {
   return (
     <>
       <header className="top">
-        <Link to="/" className="brand">Daybook</Link>
+        <Link to="/" className="brand">AI RICH MAKER</Link>
         <p>Demo, not real money</p>
         <span className="who">{data.user.full_name}</span>
         <button className="quiet" onClick={logout}>Log out</button>

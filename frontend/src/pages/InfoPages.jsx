@@ -48,7 +48,7 @@ export function Token() {
       <section>
         <h2>Token details</h2>
         <dl className="facts">
-          <div><dt>Name</dt><dd>Daybook token</dd></div>
+          <div><dt>Name</dt><dd>AI RICH MAKER token</dd></div>
           <div><dt>Symbol</dt><dd>DAY</dd></div>
           <div><dt>Sample supply</dt><dd>100,000,000</dd></div>
           <div><dt>Blockchain</dt><dd>Not chosen</dd></div>
@@ -73,7 +73,7 @@ export function Token() {
           <div><h3>Working in the demo</h3><p>Accounts, plans, daily income and activity history.</p></div>
           <div><h3>Not built</h3><p>The token, wallet connection, real payments and withdrawals.</p></div>
         </div>
-        <p>If someone offers to sell you DAY, it is not from Daybook.</p>
+        <p>If someone offers to sell you DAY, it is not from AI RICH MAKER.</p>
       </section>
     </Page>
   )
@@ -99,14 +99,14 @@ export function HowItWorks() {
 
 export function About() {
   return (
-    <Page title="About Daybook" intro="Daybook shows how an investment platform can keep a clear, daily record for each person who uses it.">
+    <Page title="About AI RICH MAKER" intro="AI RICH MAKER shows how an investment platform can keep a clear, daily record for each person who uses it.">
       <section>
         <h2>Why it is built around days</h2>
-        <p>A single total hides how it got there. Daybook shows each day of a plan as its own mark, so you can see what has been paid and what is still to come.</p>
+        <p>A single total hides how it got there. AI RICH MAKER shows each day of a plan as its own mark, so you can see what has been paid and what is still to come.</p>
       </section>
       <section>
         <h2>What it is today</h2>
-        <p>Daybook is a working demo. It does not take money, make investments or issue a token. The plans use sample figures.</p>
+        <p>AI RICH MAKER is a working demo. It does not take money, make investments or issue a token. The plans use sample figures.</p>
         <p><Link to="/contact">Send us a question</Link></p>
       </section>
     </Page>
@@ -138,7 +138,7 @@ export function Faq() {
 
 export function Risk() {
   return (
-    <Page title="Risk notice" intro="Daybook uses pretend money, so you cannot lose anything here. Real investing is different.">
+    <Page title="Risk notice" intro="AI RICH MAKER uses pretend money, so you cannot lose anything here. Real investing is different.">
       <section><h2>You can lose money</h2><p>The value of a real investment can fall, and you may get back less than you put in.</p></section>
       <section><h2>Fixed daily returns are a warning sign</h2><p>Real returns change from day to day. Be careful with anyone who promises steady daily income with little or no risk, or who pays you for bringing in others.</p></section>
       <section><h2>Crypto tokens carry extra risk</h2><p>Token prices can drop sharply, a token may become impossible to sell, and transfers usually cannot be reversed.</p></section>
@@ -149,8 +149,8 @@ export function Risk() {
 
 export function Terms() {
   return (
-    <Page title="Terms" intro="These terms cover the Daybook demo only.">
-      <section><h2>Demo use</h2><p>Daybook is for demonstration. Balances, income and tokens shown here have no value and cannot be exchanged for money.</p></section>
+    <Page title="Terms" intro="These terms cover the AI RICH MAKER demo only.">
+      <section><h2>Demo use</h2><p>AI RICH MAKER is for demonstration. Balances, income and tokens shown here have no value and cannot be exchanged for money.</p></section>
       <section><h2>Your account</h2><p>Keep your password private, and don’t use one that you use on another site.</p></section>
       <section><h2>No financial advice</h2><p>Nothing on this site is financial advice or an offer to invest.</p></section>
       <section><h2>Availability</h2><p>The demo may change, stop or be reset, and its data may be deleted.</p></section>
@@ -160,7 +160,7 @@ export function Terms() {
 
 export function Privacy() {
   return (
-    <Page title="Privacy" intro="What the Daybook demo stores, and why.">
+    <Page title="Privacy" intro="What the AI RICH MAKER demo stores, and why.">
       <section><h2>Your account</h2><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself.</p></section>
       <section><h2>Your activity</h2><p>We store your demo deposits, investments and income to show them on your dashboard.</p></section>
       <section><h2>Messages</h2><p>If you use the contact form, we store your name, email and message so we can reply.</p></section>

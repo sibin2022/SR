@@ -23,14 +23,14 @@ export default function PublicLayout({ user }) {
     setOpen(false)
     window.scrollTo(0, 0)
     const name = [...MENU, ...LEGAL].find(([path]) => path === pathname)?.[1]
-    document.title = name ? `${name} | Daybook` : 'Daybook'
-    return () => { document.title = 'Daybook' }
+    document.title = name ? `${name} | AI RICH MAKER` : 'AI RICH MAKER'
+    return () => { document.title = 'AI RICH MAKER' }
   }, [pathname])
 
   return (
     <>
       <header className="site-head">
-        <Link to="/" className="brand">Daybook</Link>
+        <Link to="/" className="brand">AI RICH MAKER</Link>
         <button
           className="quiet menu-button" aria-expanded={open} aria-controls="site-menu"
           onClick={() => setOpen(!open)}
@@ -54,9 +54,9 @@ export default function PublicLayout({ user }) {
 
       <footer className="site-foot">
         <div>
-          <p className="brand">Daybook</p>
+          <p className="brand">AI RICH MAKER</p>
           <p>
-            Daybook is a demo. Balances, returns and the DAY token are not real, and nothing
+            AI RICH MAKER is a demo. Balances, returns and the DAY token are not real, and nothing
             here is an offer to invest.
           </p>
           <nav aria-label="Footer">

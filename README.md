@@ -1,4 +1,4 @@
-# Daybook: investment dashboard demo
+# AI RICH MAKER: investment dashboard demo
 
 Registration, login, and a dashboard with investment plans and daily income.
 React (Vite) front end, FastAPI back end, PostgreSQL database.

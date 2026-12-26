@@ -12,7 +12,7 @@ export default function Home({ user }) {
             <h1>Know what every day earns.</h1>
             <div>
               <p>
-                Daybook is a demo investment platform. Choose a plan, add pretend money and
+                AI RICH MAKER is a demo investment platform. Choose a plan, add pretend money and
                 watch income arrive one day at a time.
               </p>
               <Link className="button bright" to={user ? '/dashboard' : '/register'}>
@@ -52,7 +52,7 @@ export default function Home({ user }) {
         <section>
           <h2>The DAY token</h2>
           <p>
-            DAY is a sample token that shows how one could fit into Daybook. It has not been
+            DAY is a sample token that shows how one could fit into AI RICH MAKER. It has not been
             issued, has no price and cannot be bought.
           </p>
           <TokenSupply />
