@@ -21,7 +21,7 @@ export async function api(path, body) {
   return data
 }
 
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 export const money = (value) => currency.format(Number(value))
 export const percent = (value) => `${Number(value)}%`
 export const date = (value) =>

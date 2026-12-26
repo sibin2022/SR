@@ -51,10 +51,15 @@ empty, so change existing plans in the `plans` table with pgAdmin.
 
 ## Public pages
 
-Home, Plans, Token, How it works, About, FAQ, Contact, Risk notice, Terms and Privacy.
-Most of the text is in `frontend/src/pages/InfoPages.jsx`. The home page is `Home.jsx`.
-Contact messages are saved in the `contact_messages` table; no email is sent.
-The DAY token is a sample design and has not been issued.
+Home, Product, Packages, Referrals, How it works, About, FAQ, Contact, Risk disclosure, Terms
+and Privacy. The text and colours follow the AI Rich Maker company presentation.
+
+- Shared text, including package prices: `frontend/src/content.jsx`
+- Page text: `frontend/src/pages/InfoPages.jsx` and `Home.jsx`
+- Colours: the top of `frontend/src/styles.css`
+
+Packages are shown as proposals and cannot be bought. The dashboard is a separate practice
+simulator. Contact messages are saved in the `contact_messages` table; no email is sent.
 
 If you are updating an older copy, run `python -m app.init_db` again to add new tables.
 

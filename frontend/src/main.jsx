@@ -1,16 +1,16 @@
-import '@fontsource-variable/instrument-sans'
 import './styles.css'
 import './public.css'
 import { StrictMode, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { api } from './api'
+import Constellation from './Constellation'
 import PublicLayout from './PublicLayout'
 import AuthPage from './pages/AuthPage'
 import Contact from './pages/Contact'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
-import { About, Faq, HowItWorks, Plans, Privacy, Risk, Terms, Token } from './pages/InfoPages'
+import { About, Faq, HowItWorks, Packages, Privacy, Product, Referrals, Risk, Terms } from './pages/InfoPages'
 
 function App() {
   const [user, setUser] = useState(undefined) // undefined = still checking
@@ -36,8 +36,9 @@ function App() {
     <Routes>
       <Route element={<PublicLayout user={user} />}>
         <Route path="/" element={<Home user={user} />} />
-        <Route path="/plans" element={<Plans />} />
-        <Route path="/token" element={<Token />} />
+        <Route path="/product" element={<Product />} />
+        <Route path="/packages" element={<Packages />} />
+        <Route path="/referrals" element={<Referrals />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/about" element={<About />} />
         <Route path="/faq" element={<Faq />} />
@@ -59,6 +60,7 @@ function App() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <Constellation />
     <BrowserRouter>
       <App />
     </BrowserRouter>

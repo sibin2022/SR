@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import PlanCalculator from '../PlanCalculator'
-import TokenSupply from '../TokenSupply'
+import { Cards, PackageCards, PILLARS, PRODUCT, REASONS, Section } from '../content'
 
 function Page({ title, intro, children }) {
   return (
@@ -14,113 +13,121 @@ function Page({ title, intro, children }) {
   )
 }
 
-export function Steps() {
-  return (
-    <ol className="steps">
-      <li><h3>Create an account</h3><p>Enter your name, email and a password.</p></li>
-      <li><h3>Add demo funds</h3><p>Put pretend money in your balance. No card or wallet is needed.</p></li>
-      <li><h3>Choose a plan</h3><p>Pick a length and an amount, then invest.</p></li>
-      <li><h3>Receive daily income</h3><p>The first payment arrives 24 hours later.</p></li>
-    </ol>
-  )
-}
+const Bullets = ({ items }) => (
+  <ul className="bullets">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+)
 
-export function Plans() {
+export function Product() {
   return (
-    <Page title="Plans" intro="Longer plans have a higher daily rate and a larger minimum. Try an amount to compare them.">
-      <PlanCalculator />
-      <section>
-        <h2>What every plan includes</h2>
-        <ul className="bullets">
-          <li>Income is credited to your balance every 24 hours.</li>
-          <li>Your capital returns to your balance on the last day of the demo plan.</li>
-          <li>You can hold several investments at once.</li>
-        </ul>
-        <p><Link to="/risk">Read the risk notice</Link></p>
-      </section>
+    <Page title="Our product" intro="A TradingView indicator and strategy, designed to support your own market analysis.">
+      <Cards items={PRODUCT} wide />
+      <Section title="Before you use it">
+        <Bullets items={[
+          'It is designed for TradingView, subject to supported charting features and product terms.',
+          'Documentation will explain supported markets, timeframes, setup and limitations.',
+          'The indicator is a decision-support tool, not a guarantee of profitable trades.',
+        ]} />
+      </Section>
     </Page>
   )
 }
 
-export function Token() {
+export function Packages() {
   return (
-    <Page title="The DAY token" intro="A sample token design. DAY has not been issued on any blockchain, has no price and is not for sale.">
-      <section>
-        <h2>Token details</h2>
-        <dl className="facts">
-          <div><dt>Name</dt><dd>AI RICH MAKER token</dd></div>
-          <div><dt>Symbol</dt><dd>DAY</dd></div>
-          <div><dt>Sample supply</dt><dd>100,000,000</dd></div>
-          <div><dt>Blockchain</dt><dd>Not chosen</dd></div>
-          <div><dt>Contract address</dt><dd>None, not issued</dd></div>
-        </dl>
-      </section>
-      <section>
-        <h2>How the supply could be shared</h2>
-        <TokenSupply />
-      </section>
-      <section>
-        <h2>What it could be used for</h2>
-        <div className="columns">
-          <div><h3>Fees</h3><p>Pay platform fees with DAY.</p></div>
-          <div><h3>Rewards</h3><p>Receive DAY for completing a plan.</p></div>
-          <div><h3>Votes</h3><p>Help choose which plans are added.</p></div>
-        </div>
-      </section>
-      <section>
-        <h2>What is built</h2>
-        <div className="columns">
-          <div><h3>Working in the demo</h3><p>Accounts, plans, daily income and activity history.</p></div>
-          <div><h3>Not built</h3><p>The token, wallet connection, real payments and withdrawals.</p></div>
-        </div>
-        <p>If someone offers to sell you DAY, it is not from AI RICH MAKER.</p>
-      </section>
+    <Page title="Membership packages" intro="Four proposed tiers for access to the indicator, strategy and learning resources.">
+      <PackageCards />
+      <Section title="What will be confirmed before launch">
+        <Bullets items={[
+          'The exact product access in each package',
+          'How long access lasts, and how renewal works',
+          'Taxes and the refund policy',
+        ]} />
+        <p>A package is a product purchase. It is not a deposit or an investment, and it does not come with a promised return.</p>
+      </Section>
+    </Page>
+  )
+}
+
+const LEVELS = [
+  ['Level 1', '4%', 'Eligible direct product sales'],
+  ['Level 2', '3%', 'Eligible second-level product sales'],
+  ['Level 3', '2%', 'Eligible third-level product sales'],
+  ['Level 4', '1%', 'Eligible fourth-level product sales'],
+]
+
+export function Referrals() {
+  return (
+    <Page title="Referral commission" intro="A proposed four-level programme based on product sales. It is not open yet.">
+      <div className="table-wrap">
+        <table className="gold-table">
+          <thead><tr><th>Level</th><th>Commission</th><th>Basis</th></tr></thead>
+          <tbody>
+            {LEVELS.map(([level, rate, basis]) => (
+              <tr key={level}><td>{level}</td><td className="rate">{rate}</td><td>{basis}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Section title="Rules for the programme">
+        <Bullets items={[
+          'The listed rates total 10% across four levels, subject to an approved compensation plan.',
+          'Commissions must be funded by genuine product sales, not recruitment, joining fees or participant deposits.',
+          'The plan must cover refunds and chargebacks.',
+        ]} />
+      </Section>
     </Page>
   )
 }
 
 export function HowItWorks() {
   return (
-    <Page title="How it works" intro="Four steps take you from a new account to your first day of income.">
-      <Steps />
-      <section>
-        <h2>How income is worked out</h2>
-        <p>Daily income is your amount multiplied by the plan’s daily rate, rounded to the nearest cent.</p>
-        <p className="example">$1,000 × 0.02% = $0.20 a day. Over 30 days, that is $6.00.</p>
-        <p>Income goes to your available balance. It is not added to the investment, so the daily figure stays the same.</p>
-      </section>
-      <section>
-        <h2>When a plan ends</h2>
-        <p>On the last day, the final income payment and your original amount both go to your balance. You can then start another plan.</p>
-      </section>
+    <Page title="How the model works" intro="Product sales, referral commissions and trading results are kept separate.">
+      <Cards wide items={[
+        ['01 Product', 'A customer buys a clearly described indicator and strategy package under published terms.'],
+        ['02 Referral', 'Eligible commissions may be calculated on qualifying product sales under the approved plan.'],
+        ['03 Trading', 'Company trading results are recorded separately, including losses and trading costs.'],
+        ['04 Verified distribution', 'Only where legally authorised, a distribution may be calculated from verified net profits under a written agreement. If there is no eligible net profit, nothing is due.'],
+      ]} />
+      <Section title="Profit verification and reporting" sub="Any profit-sharing arrangement needs transparent records">
+        <Bullets items={[
+          'Use the company’s own trading account, and keep broker statements and transaction history.',
+          'Calculate realised gains and losses for the stated period.',
+          'Deduct brokerage, exchange, data, financing, taxes and other costs.',
+          'Apply the documented treatment of losses, reserves and earlier adjustments.',
+          'Use independent accounting or verification where appropriate.',
+          'Publish clear participant statements that explain any allocation.',
+        ]} />
+        <p>Profit sharing is only a proposal and is not available. Trading results may be positive, negative or zero.</p>
+      </Section>
     </Page>
   )
 }
 
 export function About() {
   return (
-    <Page title="About AI RICH MAKER" intro="AI RICH MAKER shows how an investment platform can keep a clear, daily record for each person who uses it.">
-      <section>
-        <h2>Why it is built around days</h2>
-        <p>A single total hides how it got there. AI RICH MAKER shows each day of a plan as its own mark, so you can see what has been paid and what is still to come.</p>
-      </section>
-      <section>
-        <h2>What it is today</h2>
-        <p>AI RICH MAKER is a working demo. It does not take money, make investments or issue a token. The plans use sample figures.</p>
+    <Page title="About AI Rich Maker" intro="Intelligence. Strategy. Community.">
+      <Section title="Our direction">
+        <p>We want to make trading tools easier to understand, while keeping product value, transparency and risk awareness at the centre.</p>
+        <Cards items={PILLARS} />
+      </Section>
+      <Section title="What we stand for">
+        <Cards items={REASONS} />
+      </Section>
+      <Section title="Where we are today">
+        <p>AI Rich Maker is a proposed business in India. Product details, package inclusions, compensation terms and legal approvals are still to be confirmed.</p>
         <p><Link to="/contact">Send us a question</Link></p>
-      </section>
+      </Section>
     </Page>
   )
 }
 
 const QUESTIONS = [
-  ['Is this real money?', 'No. You add pretend funds, and the income is pretend too. Nothing can be paid in or withdrawn.'],
-  ['When does my first income arrive?', '24 hours after you invest, then every 24 hours until the plan ends.'],
-  ['Do I need to log in every day?', 'No. Any days you missed are added the next time you open your dashboard.'],
-  ['Can I hold more than one investment?', 'Yes. Each one has its own progress and daily income.'],
-  ['Can I end a plan early?', 'No. The demo has no early exit, so an investment runs until its last day.'],
-  ['Can I buy the DAY token?', 'No. DAY is a sample design and has not been issued.'],
-  ['Would a real plan guarantee these returns?', 'No. Real investments can lose money, and nobody can promise a fixed daily return without risk.'],
+  ['What is AI Rich Maker?', 'A proposed business offering a TradingView-compatible indicator, a trading strategy and learning resources.'],
+  ['Can I buy a package now?', 'No. The four tiers and prices are proposals, and their inclusions are still to be confirmed.'],
+  ['Does the indicator guarantee profitable trades?', 'No. It supports your own analysis. Signals can be wrong or delayed, and you can lose money.'],
+  ['Will a package pay me a daily income?', 'No. A package is a product purchase and does not come with a promised return.'],
+  ['How would referral commissions work?', 'The proposal has four levels based on genuine product sales. Nobody would be paid just for recruiting people.'],
+  ['Is the money in the dashboard real?', 'No. The dashboard is a practice simulator with pretend money. Nothing can be paid in or withdrawn.'],
 ]
 
 export function Faq() {
@@ -138,34 +145,39 @@ export function Faq() {
 
 export function Risk() {
   return (
-    <Page title="Risk notice" intro="AI RICH MAKER uses pretend money, so you cannot lose anything here. Real investing is different.">
-      <section><h2>You can lose money</h2><p>The value of a real investment can fall, and you may get back less than you put in.</p></section>
-      <section><h2>Fixed daily returns are a warning sign</h2><p>Real returns change from day to day. Be careful with anyone who promises steady daily income with little or no risk, or who pays you for bringing in others.</p></section>
-      <section><h2>Crypto tokens carry extra risk</h2><p>Token prices can drop sharply, a token may become impossible to sell, and transfers usually cannot be reversed.</p></section>
-      <section><h2>Check before you invest</h2><p>Look the company up on your financial regulator’s website, and speak to a licensed adviser if you are unsure.</p></section>
+    <Page title="Risk disclosure" intro="Financial markets are volatile. You can lose some or all of the money you trade.">
+      <Section title="Tools do not remove risk">
+        <p>Trading indicators and strategies are analytical tools. They do not guarantee future performance, and past performance does not guarantee future results.</p>
+      </Section>
+      <Section title="No promised returns">
+        <p>AI Rich Maker does not offer a fixed, daily or guaranteed return. Be careful with anyone who promises one, including anyone using our name.</p>
+      </Section>
+      <Section title="Not an offer">
+        <p>This site describes a proposal. It is not a legal offering document, an investment contract or an approved compensation plan, and it is not financial advice.</p>
+      </Section>
     </Page>
   )
 }
 
 export function Terms() {
   return (
-    <Page title="Terms" intro="These terms cover the AI RICH MAKER demo only.">
-      <section><h2>Demo use</h2><p>AI RICH MAKER is for demonstration. Balances, income and tokens shown here have no value and cannot be exchanged for money.</p></section>
-      <section><h2>Your account</h2><p>Keep your password private, and don’t use one that you use on another site.</p></section>
-      <section><h2>No financial advice</h2><p>Nothing on this site is financial advice or an offer to invest.</p></section>
-      <section><h2>Availability</h2><p>The demo may change, stop or be reset, and its data may be deleted.</p></section>
+    <Page title="Terms" intro="These terms cover the AI Rich Maker demo site only.">
+      <Section title="Demo use"><p>Balances and income in the dashboard are pretend. They have no value and cannot be exchanged for money.</p></Section>
+      <Section title="Packages and referrals"><p>Packages are not on sale and the referral programme is not open. Full terms will be published before either starts.</p></Section>
+      <Section title="Your account"><p>Keep your password private, and don’t use one that you use on another site.</p></Section>
+      <Section title="Availability"><p>The demo may change, stop or be reset, and its data may be deleted.</p></Section>
     </Page>
   )
 }
 
 export function Privacy() {
   return (
-    <Page title="Privacy" intro="What the AI RICH MAKER demo stores, and why.">
-      <section><h2>Your account</h2><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself.</p></section>
-      <section><h2>Your activity</h2><p>We store your demo deposits, investments and income to show them on your dashboard.</p></section>
-      <section><h2>Messages</h2><p>If you use the contact form, we store your name, email and message so we can reply.</p></section>
-      <section><h2>Cookies</h2><p>We use one cookie, which keeps you logged in. The site has no advertising or tracking cookies.</p></section>
-      <section><h2>Your choices</h2><p>To ask for your data to be deleted, <Link to="/contact">contact us</Link>.</p></section>
+    <Page title="Privacy" intro="What this demo site stores, and why.">
+      <Section title="Your account"><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself.</p></Section>
+      <Section title="Your activity"><p>We store your practice deposits, investments and income to show them on your dashboard.</p></Section>
+      <Section title="Messages"><p>If you use the contact form, we store your name, email and message so we can reply.</p></Section>
+      <Section title="Cookies"><p>We use one cookie, which keeps you logged in. The site has no advertising or tracking cookies.</p></Section>
+      <Section title="Your choices"><p>To ask for your data to be deleted, <Link to="/contact">contact us</Link>.</p></Section>
     </Page>
   )
 }

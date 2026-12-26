@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const MENU = [
-  ['/plans', 'Plans'],
-  ['/token', 'Token'],
+  ['/product', 'Product'],
+  ['/packages', 'Packages'],
+  ['/referrals', 'Referrals'],
   ['/how-it-works', 'How it works'],
   ['/about', 'About'],
   ['/faq', 'FAQ'],
   ['/contact', 'Contact'],
 ]
 const LEGAL = [
-  ['/risk', 'Risk notice'],
+  ['/risk', 'Risk disclosure'],
   ['/terms', 'Terms'],
   ['/privacy', 'Privacy'],
 ]
@@ -56,8 +57,8 @@ export default function PublicLayout({ user }) {
         <div>
           <p className="brand">AI RICH MAKER</p>
           <p>
-            AI RICH MAKER is a demo. Balances, returns and the DAY token are not real, and nothing
-            here is an offer to invest.
+            AI Rich Maker is a proposed business and this is a demo site. Packages are not on
+            sale, dashboard balances are not real, and trading can result in losses.
           </p>
           <nav aria-label="Footer">
             {[...MENU, ...LEGAL].map(([path, label]) => <Link key={path} to={path}>{label}</Link>)}

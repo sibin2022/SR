@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
-import DayStrip from '../DayStrip'
 
 export default function AuthPage({ register = false, onLogin }) {
   const [error, setError] = useState('')
@@ -24,12 +23,9 @@ export default function AuthPage({ register = false, onLogin }) {
     <div className="auth">
       <section className="auth-intro">
         <Link to="/" className="brand">AI RICH MAKER</Link>
-        <div>
-          <h1>See what each day pays.</h1>
-          <p>Choose a plan, then watch its days fill in as income reaches your balance.</p>
-          <DayStrip days={60} paid={23} />
-        </div>
-        <p>This is a demo. Balances and returns are not real money.</p>
+        <h1>Trade smarter. Think smarter. Grow together.</h1>
+        <p className="lead">AI trading indicators, strategies and education.</p>
+        <p>This is a demo. Dashboard balances and income are not real money.</p>
       </section>
 
       <main className="auth-form">

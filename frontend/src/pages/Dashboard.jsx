@@ -126,7 +126,7 @@ export default function Dashboard({ onLogout }) {
         </section>
 
         <section>
-          <h2>Your investments</h2>
+          <h2>Your practice investments</h2>
           {data.investments.length === 0 && (
             <p>Nothing invested yet. Add demo funds, then choose a plan below.</p>
           )}
@@ -149,7 +149,11 @@ export default function Dashboard({ onLogout }) {
         </section>
 
         <section>
-          <h2>Start an investment</h2>
+          <h2>Start a practice investment</h2>
+          <p>
+            This simulator uses sample plans and pretend money. It is separate from the membership
+            packages and does not show what trading would earn.
+          </p>
           <form className="invest" onSubmit={invest}>
             <fieldset>
               <legend>Plan</legend>
