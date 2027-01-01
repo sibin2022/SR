@@ -24,6 +24,8 @@ PLANS = [
 # Adds what older copies of the users table are missing. Existing rows are kept.
 ADD_COLUMNS = """
 ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS phone VARCHAR(16),
+    ADD COLUMN IF NOT EXISTS package VARCHAR(20),
     ADD COLUMN IF NOT EXISTS referral_code VARCHAR(8),
     ADD COLUMN IF NOT EXISTS referred_by_id INTEGER REFERENCES users (id);
 CREATE INDEX IF NOT EXISTS ix_users_referred_by_id ON users (referred_by_id);

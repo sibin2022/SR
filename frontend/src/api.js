@@ -14,7 +14,7 @@ export async function api(path, body, method = body === undefined ? 'GET' : 'POS
   if (!res.ok) {
     const detail = data?.detail
     const message = Array.isArray(detail) ? detail[0]?.msg : detail
-    const error = new Error(message || 'The server is not responding. Check that the backend is running.')
+    const error = new Error(message?.replace(/^Value error, /, '') || 'The server is not responding. Check that the backend is running.')
     error.status = res.status
     throw error
   }
@@ -23,6 +23,13 @@ export async function api(path, body, method = body === undefined ? 'GET' : 'POS
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 export const money = (value) => currency.format(Number(value))
-export const percent = (value) => `${Number(value)}%`
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+export function ago(value) {
+  const minutes = Math.round((new Date(value) - Date.now()) / 60_000)
+  if (minutes > -1) return 'just now'
+  if (minutes > -60) return relative.format(minutes, 'minute')
+  if (minutes > -1440) return relative.format(Math.round(minutes / 60), 'hour')
+  return relative.format(Math.round(minutes / 1440), 'day')
+}
 export const date = (value) =>
   new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })

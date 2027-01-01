@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, date, money } from '../api'
 import Brand from '../Brand'
-import { CopyLink } from '../Profile'
+import CopyLink from '../CopyLink'
 
 const TABS = [['users', 'Users'], ['messages', 'Messages'], ['plans', 'Practice plans']]
 
@@ -50,7 +50,7 @@ function Users({ load }) {
       <h2>Users</h2>
       <form className="admin-search" onSubmit={(e) => { e.preventDefault(); search(query) }}>
         <label>
-          Name, email or registration code
+          Name, email, phone or code
           <input type="search" maxLength={100} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <button className="quiet">Search</button>
@@ -61,12 +61,12 @@ function Users({ load }) {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Name</th><th>Email</th><th>Code</th><th>Referred by</th><th className="num">Balance</th><th className="num">Invested</th><th>Joined</th></tr>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Package</th><th>Code</th><th>Referred by</th><th className="num">Balance</th><th className="num">Invested</th><th>Joined</th></tr>
               </thead>
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id}>
-                    <td>{u.full_name}</td><td>{u.email}</td>
+                    <td>{u.full_name}</td><td>{u.email}</td><td>{u.phone ?? 'Not added'}</td><td>{u.package ?? 'None'}</td>
                     <td>{u.referral_code}</td><td>{u.referred_by ?? 'Company'}</td>
                     <td className="num">{money(u.balance)}</td><td className="num">{money(u.invested)}</td>
                     <td>{date(u.created_at)}</td>
@@ -151,7 +151,7 @@ function Plans({ load }) {
   return (
     <section>
       <h2>Practice plans</h2>
-      <p>These are the sample plans in the dashboard simulator. Changes apply to new practice investments only.</p>
+      <p>These sample plans are no longer shown on the member dashboard. Changes apply to new practice investments only.</p>
       {rows.map((plan) => <PlanForm key={plan.id} plan={plan} load={load} />)}
     </section>
   )

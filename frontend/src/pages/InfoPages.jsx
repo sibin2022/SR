@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Cards, PackageCards, PILLARS, PRODUCT, REASONS, Section } from '../content'
+import { Cards, LEVELS, PackageCards, PILLARS, PRODUCT, REASONS, Section } from '../content'
 
 function Page({ title, intro, children }) {
   return (
@@ -32,10 +32,37 @@ export function Product() {
   )
 }
 
+// 0.5% of each package price, as worked out in the company presentation.
+const DAILY_CALCULATION = [
+  ['₹5,000', '₹25'],
+  ['₹10,000', '₹50'],
+  ['₹25,000', '₹125'],
+  ['₹50,000', '₹250'],
+]
+
 export function Packages() {
   return (
     <Page title="Membership packages" intro="Four proposed tiers for access to the indicator, strategy and learning resources.">
       <PackageCards />
+      <Section title="Daily Profit-Sharing Concept" sub="Proposed 0.5% daily calculation, not a guaranteed return">
+        <p>
+          The proposed model references a 0.5% daily payout calculation. It must not be presented as
+          a fixed or guaranteed return. Any distribution can occur only if the company’s own trading
+          activity produces actual, verified net profits and the arrangement is legally permitted
+          under a written agreement.
+        </p>
+        <div className="table-wrap">
+          <table className="gold-table">
+            <thead><tr><th>Package</th><th>0.5% calculation</th><th>Status</th></tr></thead>
+            <tbody>
+              {DAILY_CALCULATION.map(([price, amount]) => (
+                <tr key={price}><td>{price}</td><td className="rate">{amount}</td><td>Illustrative calculation only</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>Profit sharing is not available now. If there is no verified net profit, nothing is paid.</p>
+      </Section>
       <Section title="What will be confirmed before launch">
         <Bullets items={[
           'The exact product access in each package',
@@ -47,13 +74,6 @@ export function Packages() {
     </Page>
   )
 }
-
-const LEVELS = [
-  ['Level 1', '4%', 'Eligible direct product sales'],
-  ['Level 2', '3%', 'Eligible second-level product sales'],
-  ['Level 3', '2%', 'Eligible third-level product sales'],
-  ['Level 4', '1%', 'Eligible fourth-level product sales'],
-]
 
 export function Referrals() {
   return (
@@ -123,22 +143,26 @@ export function About() {
 
 const QUESTIONS = [
   ['What is AI Rich Maker?', 'A proposed business offering a TradingView-compatible indicator, a trading strategy and learning resources.'],
-  ['Can I buy a package now?', 'No. The four tiers and prices are proposals, and their inclusions are still to be confirmed.'],
+  ['Can I buy a package now?', 'No. The four tiers and prices are proposals, and their inclusions are still to be confirmed. Members can save the one they are interested in, and nothing is charged.'],
   ['Does the indicator guarantee profitable trades?', 'No. It supports your own analysis. Signals can be wrong or delayed, and you can lose money.'],
-  ['Will a package pay me a daily income?', 'No. A package is a product purchase and does not come with a promised return.'],
+  ['Will a package pay me a daily income?', 'No. A package is a product purchase and does not come with a promised return. The 0.5% figure on the Packages page is an illustration of a proposal, not an amount you will receive.'],
   ['How do I create an account?', 'You need a reference code from a member. Type it into the registration form, or open their referral link to have it filled in.'],
   ['How would referral commissions work?', 'The proposal has four levels based on genuine product sales. Nobody would be paid just for recruiting people.'],
-  ['Is the money in the dashboard real?', 'No. The dashboard is a practice simulator with pretend money. Nothing can be paid in or withdrawn.'],
+  ['Can I pay in or withdraw money?', 'No. This is a demo. Nothing can be paid in or withdrawn, and referral earnings stay at zero.'],
 ]
+
+export const FaqList = () => (
+  <div className="faq">
+    {QUESTIONS.map(([question, answer]) => (
+      <details key={question}><summary>{question}</summary><p>{answer}</p></details>
+    ))}
+  </div>
+)
 
 export function Faq() {
   return (
     <Page title="Questions and answers">
-      <div className="faq">
-        {QUESTIONS.map(([question, answer]) => (
-          <details key={question}><summary>{question}</summary><p>{answer}</p></details>
-        ))}
-      </div>
+      <FaqList />
       <p>Can’t find your answer? <Link to="/contact">Contact us</Link>.</p>
     </Page>
   )
@@ -163,7 +187,7 @@ export function Risk() {
 export function Terms() {
   return (
     <Page title="Terms" intro="These terms cover the AI Rich Maker demo site only.">
-      <Section title="Demo use"><p>Balances and income in the dashboard are pretend. They have no value and cannot be exchanged for money.</p></Section>
+      <Section title="Demo use"><p>Choosing a package is not a purchase. Nothing can be paid in, earned or withdrawn on this site.</p></Section>
       <Section title="Packages and referrals"><p>Packages are not on sale and referral commissions are not paid. Referral links and codes are only used to join the demo. Full terms will be published before either starts.</p></Section>
       <Section title="Your account"><p>Keep your password private, and don’t use one that you use on another site.</p></Section>
       <Section title="Availability"><p>The demo may change, stop or be reset, and its data may be deleted.</p></Section>
@@ -174,10 +198,11 @@ export function Terms() {
 export function Privacy() {
   return (
     <Page title="Privacy" intro="What this demo site stores, and why.">
-      <Section title="Your account"><p>We store your name, email and a scrambled version of your password so you can log in. We cannot read the password itself. We also store your registration code and which member referred you.</p></Section>
-      <Section title="Your activity"><p>We store your practice deposits, investments and income to show them on your dashboard.</p></Section>
+      <Section title="Your account"><p>We store your name, email, phone number and a scrambled version of your password so you can log in. We cannot read the password itself. We also store your registration code and which member referred you.</p></Section>
+      <Section title="Package and bank details"><p>We store the package you choose and any bank details you add. Your account shows only the last four digits of the account number. No payments are made in this demo.</p></Section>
+      <Section title="Your activity"><p>We store your notifications. If you used the earlier practice simulator, its pretend deposits and investments are still stored.</p></Section>
       <Section title="Messages"><p>If you use the contact form, we store your name, email and message so we can reply.</p></Section>
-      <Section title="Who can see it"><p>The site administrator can see names, emails, registration codes, who referred whom, dashboard balances and contact messages.</p></Section>
+      <Section title="Who can see it"><p>The site administrator can see names, emails, phone numbers, registration codes, chosen packages, who referred whom, practice balances and contact messages. Bank details are not shown in the admin panel, but they are in the site’s database. Members you joined through, directly or indirectly, can see your name, registration code and joining date.</p></Section>
       <Section title="Cookies"><p>We use one cookie, which keeps you logged in. The site has no advertising or tracking cookies.</p></Section>
       <Section title="Your choices"><p>To ask for your data to be deleted, <Link to="/contact">contact us</Link>.</p></Section>
     </Page>

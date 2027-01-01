@@ -27,12 +27,12 @@ def register(c, **changes):
     token, code = new_captcha()
     return c.post("/api/auth/register", json={
         "full_name": "Test User", "email": f"{uuid4().hex}@example.com", "password": PASSWORD,
-        "reference_code": company_code(),
+        "phone": "98765 43210", "reference_code": company_code(),
         "captcha_token": token, "captcha_code": code} | changes)
 
 
 def profile(c):
-    return c.get("/api/dashboard").json()["user"]
+    return c.get("/api/account").json()
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -83,6 +83,22 @@ def test_register_validation(client):
     assert register(client, password="x" * 73).status_code == 422
 
 
+def test_phone_number():
+    def saved(**changes):
+        c = TestClient(app)
+        r = register(c, **changes)
+        assert r.status_code == 201, r.text
+        return profile(c)["phone"]
+
+    assert saved() == "+919876543210"
+    assert saved(phone="+91 98765-43210") == "+919876543210"
+    assert saved(phone="09876543210") == "+919876543210"
+    for phone in ("", "12345", "abcdefghij", "98765432101", "+442079460958"):
+        r = register(TestClient(app), phone=phone)
+        assert r.status_code == 422
+        assert "valid Indian phone number" in r.json()["detail"][0]["msg"]
+
+
 def test_referral_code_links_users(client):
     sponsor = profile(client)
     assert len(sponsor["referral_code"]) == 8 and sponsor["referrals"] == 0
@@ -122,7 +138,8 @@ def test_captcha():
 def test_old_users_table_is_updated(client):
     with engine.begin() as conn:
         conn.execute(text(
-            "ALTER TABLE users DROP COLUMN referral_code, DROP COLUMN referred_by_id"))
+            "ALTER TABLE users DROP COLUMN phone, DROP COLUMN package, "
+            "DROP COLUMN referral_code, DROP COLUMN referred_by_id"))
     init_db()
     user = profile(client)
     assert user["email"] == client.email

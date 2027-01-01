@@ -68,6 +68,9 @@ def test_users_search(admin, client):  # noqa: F811
     assert [r["email"] for r in rows] == [client.email]
     assert rows[0]["invested"] == "1000.00"
     assert "password_hash" not in rows[0]
+    assert rows[0]["phone"] == "+919876543210"
+    found = admin.get("/api/admin/users", params={"q": "98765 43210"}).json()
+    assert client.email in [r["email"] for r in found]
     code = profile(client)["referral_code"]
     assert admin.get("/api/admin/users", params={"q": code}).json() == rows
     assert client.get(

@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .account import notify, router as account_router
 from .admin import router as admin_router
 from .captcha import check_captcha, draw, new_captcha
 from .config import settings
@@ -24,6 +25,7 @@ from .security import (
 )
 
 app = FastAPI(title="AI RICH MAKER demo API")
+app.include_router(account_router)
 app.include_router(admin_router)
 
 
@@ -61,16 +63,20 @@ def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)
     if not check_captcha(data.captcha_token, data.captcha_code):
         raise HTTPException(400, "The captcha code is wrong or has expired. Enter the new one.")
     user = User(
-        full_name=data.full_name, email=data.email.lower(),
+        full_name=data.full_name, email=data.email.lower(), phone=data.phone,
         password_hash=hash_password(data.password),
         referral_code=new_code(db), referred_by_id=referrer_id(db, data.reference_code),
     )
     db.add(user)
     try:
-        db.commit()
+        db.flush()
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "An account with this email already exists. Log in instead.")
+    notify(db, user.id, "Welcome to AI RICH MAKER. Your referral link is ready to share.")
+    if user.referred_by_id:
+        notify(db, user.referred_by_id, f"{user.full_name} joined with your referral link.")
+    db.commit()
     start_session(response, user)
     return user
 
@@ -125,16 +131,6 @@ def dashboard(user: User = Depends(current_user), db: Session = Depends(get_db))
         .order_by(Transaction.created_at.desc(), Transaction.id.desc()).limit(50)
     ).all()
     return {
-        "user": {
-            "id": user.id,
-            "full_name": user.full_name,
-            "email": user.email,
-            "referral_code": user.referral_code,
-            "referred_by": db.scalar(
-                select(User.referral_code).where(User.id == user.referred_by_id)),
-            "referrals": db.scalar(
-                select(func.count(User.id)).where(User.referred_by_id == user.id)),
-        },
         "balance": user.balance,
         "invested": sum(i.amount for i in active),
         "daily_income": sum(i.daily_income for i in active),

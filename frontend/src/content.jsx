@@ -22,11 +22,18 @@ export function Cards({ items, wide = false }) {
   )
 }
 
-const PACKAGES = [
+export const PACKAGES = [
   ['Basic', '₹5,000', 'Entry package'],
   ['Silver', '₹10,000', 'Silver package'],
   ['Gold', '₹25,000', 'Gold package'],
   ['Platinum', '₹50,000', 'Premium package'],
+]
+
+export const LEVELS = [
+  ['Level 1', '4%', 'Eligible direct product sales'],
+  ['Level 2', '3%', 'Eligible second-level product sales'],
+  ['Level 3', '2%', 'Eligible third-level product sales'],
+  ['Level 4', '1%', 'Eligible fourth-level product sales'],
 ]
 
 export function PackageCards() {

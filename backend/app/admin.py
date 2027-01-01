@@ -101,6 +101,8 @@ class AdminUserOut(Out):
     id: int
     full_name: str
     email: str
+    phone: str | None
+    package: str | None
     referral_code: str
     referred_by: str | None
     balance: Decimal
@@ -110,7 +112,7 @@ class AdminUserOut(Out):
 
 @private.get("/users", response_model=list[AdminUserOut])
 def users(q: Annotated[str, Query(max_length=100)] = "", db: Session = Depends(get_db)):
-    """Newest 200 users, optionally filtered by name, email or registration code."""
+    """Newest 200 users, optionally filtered by name, email, phone or registration code."""
     referrer = aliased(User)
     invested = (
         select(func.coalesce(func.sum(Investment.amount), 0))
@@ -118,7 +120,7 @@ def users(q: Annotated[str, Query(max_length=100)] = "", db: Session = Depends(g
         .correlate(User).scalar_subquery().label("invested")
     )
     query = select(
-        User.id, User.full_name, User.email, User.referral_code,
+        User.id, User.full_name, User.email, User.phone, User.package, User.referral_code,
         referrer.referral_code.label("referred_by"), User.balance, User.created_at, invested,
     ).outerjoin(referrer, User.referred_by_id == referrer.id).order_by(User.id.desc()).limit(200)
     if q.strip():
@@ -126,6 +128,7 @@ def users(q: Annotated[str, Query(max_length=100)] = "", db: Session = Depends(g
         query = query.where(or_(
             User.full_name.icontains(term, autoescape=True),
             User.email.icontains(term, autoescape=True),
+            User.phone.contains(term.replace(" ", ""), autoescape=True),
             User.referral_code == term.upper(),
         ))
     return db.execute(query).all()

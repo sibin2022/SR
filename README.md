@@ -1,6 +1,6 @@
 # AI RICH MAKER: investment dashboard demo
 
-Registration, login, and a dashboard with investment plans and daily income.
+Registration, login, and a member area with packages, referrals and a team tree.
 React (Vite) front end, FastAPI back end, PostgreSQL database.
 All balances and returns are pretend.
 
@@ -39,6 +39,8 @@ Open http://localhost:5173. The API reference is at http://127.0.0.1:8000/docs.
 
 ## How daily income works
 
+The member dashboard no longer shows the practice plans. Their API and admin tab are still here.
+
 - Daily income = amount x daily rate / 100, rounded to cents.
 - The first payment comes 24 hours after investing, then every 24 hours.
 - Payments are worked out when the dashboard loads or the user invests. Missed days are caught up.
@@ -58,8 +60,7 @@ and Privacy. The text and colours follow the AI Rich Maker company presentation.
 - Page text: `frontend/src/pages/InfoPages.jsx` and `Home.jsx`
 - Colours: the top of `frontend/src/styles.css`
 
-Packages are shown as proposals and cannot be bought. The dashboard is a separate practice
-simulator. Contact messages are saved in the `contact_messages` table; no email is sent.
+Packages are shown as proposals and cannot be bought. Contact messages are saved in the `contact_messages` table; no email is sent.
 
 If you are updating an older copy, run `python -m app.init_db` again to add new tables and columns.
 Run `pip install -r requirements.txt` again too.
@@ -68,11 +69,23 @@ Run `pip install -r requirements.txt` again too.
 
 - A reference code is required to register. `/register` starts with it blank, and a referral
   link, `/register?ref=CODE`, fills it in.
+- Only Indian phone numbers (+91) are accepted. They are stored like `+919876543210`. No text message or call is sent.
 - Each user gets a random 8-character registration code. It is also the reference code in
-  their own link, which is on their dashboard under Your profile.
+  their own link, which is on their Referral & Earnings page.
 - For the first user, copy the company referral link from the admin panel. It is based on
   `SECRET_KEY`, so it changes if that key changes.
 - Captcha codes work once and are remembered in memory, so run a single server process.
+
+## Member menu
+
+After logging in, members get: My Profile, Package, Bank Details, Referral & Earnings, Tree View,
+Notifications, Help & Support and Logout. Phones show it under Profile in the bottom bar.
+
+- Choosing a package only saves the choice. No payment is taken.
+- Referral earnings always show zero, because commissions are not open.
+- Bank account numbers are stored as plain text in the `bank_accounts` table. The site only shows
+  the last four digits. Encrypt them before collecting real details.
+- The tree shows up to 10 levels and 500 people, with names and codes only.
 
 ## Admin panel
 

@@ -7,5 +7,6 @@ pydantic-settings>=2.6
 pyjwt>=2.10
 bcrypt>=4.2
 pillow>=11
+phonenumbers>=8.13
 pytest>=8.3
 httpx>=0.28

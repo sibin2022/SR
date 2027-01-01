@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
+import phonenumbers
 from pydantic import (
     BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator,
 )
@@ -14,6 +15,7 @@ class RegisterIn(BaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)
     ]
     email: EmailStr
+    phone: str = Field(max_length=30)
     password: str = Field(min_length=8)
     reference_code: Annotated[
         str, StringConstraints(strip_whitespace=True, to_upper=True, max_length=20)
@@ -27,6 +29,18 @@ class RegisterIn(BaseModel):
         if len(value.encode()) > 72:
             raise ValueError("Password must be 72 bytes or shorter")
         return value
+
+    @field_validator("phone")
+    @classmethod
+    def indian_phone(cls, value: str) -> str:
+        """Accept Indian numbers, with or without +91, and store them as +919876543210."""
+        try:
+            number = phonenumbers.parse(value, "IN")
+        except phonenumbers.NumberParseException:
+            number = None
+        if number is None or number.country_code != 91 or not phonenumbers.is_valid_number(number):
+            raise ValueError("Enter a valid Indian phone number")
+        return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
 
 
 class LoginIn(BaseModel):
@@ -68,12 +82,6 @@ class CaptchaOut(BaseModel):
     image: str
 
 
-class ProfileOut(UserOut):
-    referral_code: str
-    referred_by: str | None  # the referrer's code
-    referrals: int
-
-
 class PlanOut(Out):
     id: int
     name: str
@@ -105,7 +113,6 @@ class TransactionOut(Out):
 
 
 class DashboardOut(BaseModel):
-    user: ProfileOut
     balance: Decimal
     invested: Decimal
     daily_income: Decimal
