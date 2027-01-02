@@ -30,10 +30,10 @@ export const PACKAGES = [
 ]
 
 export const LEVELS = [
-  ['Level 1', '4%', 'Eligible direct product sales'],
-  ['Level 2', '3%', 'Eligible second-level product sales'],
-  ['Level 3', '2%', 'Eligible third-level product sales'],
-  ['Level 4', '1%', 'Eligible fourth-level product sales'],
+  ['Level 1', '4%', 'Approved payouts of people you referred'],
+  ['Level 2', '3%', 'Approved payouts of people they referred'],
+  ['Level 3', '2%', 'Approved payouts at the third level'],
+  ['Level 4', '1%', 'Approved payouts at the fourth level'],
 ]
 
 export function PackageCards() {
@@ -49,7 +49,7 @@ export function PackageCards() {
           </div>
         ))}
       </div>
-      <p className="muted">These are proposed prices. Packages are not on sale yet.</p>
+      <p className="muted">Log in to request a package. It starts only after the administrator approves it. This site does not take payments.</p>
     </>
   )
 }

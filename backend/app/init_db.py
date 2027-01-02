@@ -11,6 +11,7 @@ from sqlalchemy import select, text
 from . import models
 from .config import settings
 from .database import Base, SessionLocal, engine
+from .packages import PRICES
 from .referrals import new_code
 
 # Sample figures only: name, percent per day, days, minimum, maximum
@@ -25,7 +26,6 @@ PLANS = [
 ADD_COLUMNS = """
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS phone VARCHAR(16),
-    ADD COLUMN IF NOT EXISTS package VARCHAR(20),
     ADD COLUMN IF NOT EXISTS referral_code VARCHAR(8),
     ADD COLUMN IF NOT EXISTS referred_by_id INTEGER REFERENCES users (id);
 CREATE INDEX IF NOT EXISTS ix_users_referred_by_id ON users (referred_by_id);
@@ -44,6 +44,26 @@ def update_users(db) -> None:
     db.commit()
 
 
+def move_package_choices(db) -> None:
+    """Older copies kept a choice nobody approved on the user. Turn each into a request."""
+    if not db.scalar(text(
+        "SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() "
+        "AND table_name = 'users' AND column_name = 'package'"
+    )):
+        return
+    for name, price in PRICES.items():
+        db.execute(
+            text("""
+                INSERT INTO package_orders (user_id, package, price, status)
+                SELECT id, package, :price, 'pending' FROM users
+                WHERE package = :name
+                AND NOT EXISTS (SELECT 1 FROM package_orders o WHERE o.user_id = users.id)
+            """),
+            {"name": name, "price": price},
+        )
+    db.commit()
+
+
 def init_db() -> None:
     with psycopg.connect(
         host=settings.db_host, port=settings.db_port, user=settings.db_user,
@@ -58,6 +78,7 @@ def init_db() -> None:
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         update_users(db)
+        move_package_choices(db)
         if db.scalar(select(models.Plan.id).limit(1)) is None:
             db.add_all(
                 models.Plan(

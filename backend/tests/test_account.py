@@ -18,20 +18,11 @@ def join(sponsor, name):
 
 def test_account_pages_need_login():
     c = TestClient(app)
-    for path in ("", "/team", "/notifications"):
+    for path in ("", "/team", "/notifications", "/payouts"):
         assert c.get(f"/api/account{path}").status_code == 401
     assert c.put("/api/account/bank", json=BANK).status_code == 401
     assert c.put("/api/account/package", json={"package": "Gold"}).status_code == 401
     assert c.post("/api/account/notifications/read").status_code == 401
-
-
-def test_choose_package(client):  # noqa: F811
-    assert profile(client)["package"] is None
-    assert client.put("/api/account/package", json={"package": "Diamond"}).status_code == 422
-    for name in ("Gold", "Silver"):
-        assert client.put("/api/account/package", json={"package": name}).status_code == 204
-        assert profile(client)["package"] == name
-    assert client.get("/api/dashboard").json()["balance"] == "0.00"  # nothing charged
 
 
 def test_bank_details(client):  # noqa: F811

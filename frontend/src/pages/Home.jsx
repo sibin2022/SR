@@ -9,7 +9,7 @@ export default function Home({ user }) {
         <p>Beyond the ordinary. Powered by intelligent trading tools.</p>
         <div className="actions">
           <Link className="button" to={user ? '/dashboard' : '/register'}>
-            {user ? 'Open your dashboard' : 'Create a demo account'}
+            {user ? 'Open your dashboard' : 'Create an account'}
           </Link>
           <Link className="button outline" to="/product">See the product</Link>
         </div>

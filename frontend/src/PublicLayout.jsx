@@ -58,8 +58,8 @@ export default function PublicLayout({ user }) {
         <div>
           <Brand />
           <p>
-            AI Rich Maker is a proposed business and this is a demo site. Packages are not on
-            sale, and trading can result in losses.
+            AI Rich Maker is a proposed business. Payouts are not guaranteed, and trading can
+            result in losses.
           </p>
           <nav aria-label="Footer">
             {[...MENU, ...LEGAL].map(([path, label]) => <Link key={path} to={path}>{label}</Link>)}

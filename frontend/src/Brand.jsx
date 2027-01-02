@@ -14,6 +14,6 @@ export function LogoMark() {
   )
 }
 
-export default function Brand() {
-  return <Link to="/" className="brand"><LogoMark />AI RICH MAKER</Link>
+export default function Brand({ to = '/' }) {
+  return <Link to={to} className="brand"><LogoMark />AI RICH MAKER</Link>
 }

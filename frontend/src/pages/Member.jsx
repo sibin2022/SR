@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, date, money } from '../api'
-import { LEVELS, PACKAGES } from '../content'
+import { api, date, day, money } from '../api'
+import { PACKAGES } from '../content'
 import CopyLink from '../CopyLink'
-import { Icon, MemberPage, useMember } from '../MemberLayout'
+import { MemberPage, useMember } from '../MemberLayout'
+import TreeChart from '../TreeChart'
 import { ContactForm } from './Contact'
 import { FaqList } from './InfoPages'
 
@@ -50,27 +51,32 @@ export function MyProfile() {
         <div><dt>Phone number</dt><dd>{account.phone ?? 'Not added'}</dd></div>
         <div><dt>Registration code</dt><dd>{account.referral_code}</dd></div>
         <div><dt>Joined with reference code</dt><dd>{account.referred_by ?? 'Company'}</dd></div>
-        <div><dt>Package</dt><dd>{account.package ?? <Link to="/account/package">Choose a package</Link>}</dd></div>
+        <div><dt>Package</dt><dd>{account.package ?? (account.requested_package ? `${account.requested_package}, waiting for approval` : <Link to="/account/package">Choose a package</Link>)}</dd></div>
       </dl>
     </MemberPage>
   )
 }
 
 export function SelectPackage() {
-  const { account } = useMember()
+  const { account: { package: active, requested_package: requested } } = useMember()
   const { save, busy, note, setStatus } = useSave()
-  const [choice, setChoice] = useState(account.package ?? PACKAGES[0][0])
+  const [choice, setChoice] = useState(requested ?? active ?? PACKAGES[0][0])
 
   function submit(event) {
     event.preventDefault()
     save(
       () => api('/account/package', { package: choice }, 'PUT'),
-      `${choice} package saved. Packages are not on sale yet, so nothing has been charged.`,
+      choice === active
+        ? `You are keeping your ${choice} package.`
+        : `${choice} package requested. It starts after the admin approves it.`,
     )
   }
 
   return (
-    <MemberPage title="Select Package">
+    <MemberPage
+      title="Select Package"
+      intro={requested && `Your request for the ${requested} package is waiting for approval.${active ? ` Your ${active} package stays active until then.` : ''}`}
+    >
       <form className="package-form" onSubmit={submit}>
         <fieldset>
           <legend className="sr-only">Package</legend>
@@ -82,19 +88,72 @@ export function SelectPackage() {
               />
               <span>
                 <strong>{price}</strong>
-                <small>{description}{account.package === name && ', your current choice'}</small>
+                <small>{description}{name === active && ', active now'}{name === requested && ', waiting for approval'}</small>
               </span>
               <span className={`tier ${name.toLowerCase()}`}>{name}</span>
             </label>
           ))}
         </fieldset>
         {note}
-        <button disabled={busy}>Continue</button>
+        <button disabled={busy || choice === (requested ?? active)}>Continue</button>
         <p className="muted">
-          Prices and inclusions are proposals. Your choice is saved, but no payment is taken. A
-          package is a product purchase and does not come with a promised return.
+          The admin handles your payment directly and then approves the package. This site does not
+          take payments. A package does not come with a promised return.
         </p>
       </form>
+    </MemberPage>
+  )
+}
+
+const STATUS = { pending: 'Pending', approved: 'Approved', rejected: 'Not approved' }
+export const PayoutStatus = ({ status }) => <span className={`pill ${status}`}>{STATUS[status]}</span>
+
+export function PayoutFigures({ payouts }) {
+  return (
+    <dl className="stats">
+      <div><dt>Daily payout (0.5%)</dt><dd>{payouts.daily_amount ? money(payouts.daily_amount) : 'No active package'}</dd></div>
+      <div><dt>Earned from payouts</dt><dd>{money(payouts.earned)}</dd></div>
+      <div><dt>Pending approval</dt><dd>{money(payouts.pending)}</dd></div>
+    </dl>
+  )
+}
+
+export function DailyPayouts() {
+  const { account, load } = useMember()
+  const [payouts, setPayouts] = useState(null)
+  useEffect(() => { load(async () => setPayouts(await api('/account/payouts'))) }, [load])
+
+  if (!payouts) return <MemberPage title="Daily Payouts"><p>Loading…</p></MemberPage>
+
+  const { rows } = payouts
+  let empty = <>Choose a <Link to="/account/package">package</Link> first. Payouts can start the day after it is approved.</>
+  if (account.requested_package) empty = `Your ${account.requested_package} package is waiting for approval. Payouts can start the day after it is approved.`
+  if (account.package) empty = `No payouts yet. Your first one will be listed on ${day(payouts.first_day)}.`
+  return (
+    <MemberPage title="Daily Payouts">
+      <PayoutFigures payouts={payouts} />
+      {rows.length === 0 ? <p>{empty}</p> : (
+        <div className="table-wrap">
+          <table className="payouts">
+            <thead><tr><th>Day</th><th>Package</th><th className="num">Rate</th><th className="num">Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{day(r.day)}</td><td>{r.package}</td><td className="num">{Number(r.rate)}%</td>
+                  <td className="num">{money(r.amount)}</td>
+                  <td><PayoutStatus status={r.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!account.bank && (account.package || rows.length > 0) && <p><Link to="/account/bank">Add your bank details</Link> so the admin can pay you.</p>}
+      <p className="muted">
+        A payout is listed every day at 12 midnight, India time. Pending payouts are not guaranteed.
+        They count as earnings only after the admin approves them, which depends on the company
+        having a verified net trading profit.
+      </p>
     </MemberPage>
   )
 }
@@ -118,7 +177,7 @@ export function BankDetails() {
   }
 
   return (
-    <MemberPage title="Bank Details" intro="No payments are made in this demo, so you don’t need to add a real account yet.">
+    <MemberPage title="Bank Details" intro="The admin uses this account to send your payouts.">
       {!editing && bank ? (
         <>
           <dl className="details">
@@ -148,95 +207,78 @@ export function BankDetails() {
   )
 }
 
+function useReferralEarnings() {
+  const { load } = useMember()
+  const [earnings, setEarnings] = useState(null)
+  useEffect(() => { load(async () => setEarnings(await api('/account/referral-earnings'))) }, [load])
+  return earnings
+}
+
 export function MyReferrals() {
   const { account } = useMember()
   const team = useTeam()
+  const earnings = useReferralEarnings()
   return (
     <MemberPage title="Referral & Earnings">
       <CopyLink label="Your referral link" code={account.referral_code} />
       <dl className="stats">
         <div><dt>Joined with your link</dt><dd>{account.referrals}</dd></div>
         <div><dt>Everyone in your tree</dt><dd>{team ? team.levels.reduce((a, b) => a + b, 0) : '…'}</dd></div>
-        <div><dt>Referral earnings</dt><dd>{money(0)}</dd></div>
+        <div><dt>Referral earnings</dt><dd>{earnings ? money(earnings.total) : '…'}</dd></div>
       </dl>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Level</th><th className="num">People</th><th className="num">Proposed rate</th></tr></thead>
+          <thead><tr><th>Level</th><th className="num">People</th><th className="num">Commission</th><th className="num">Earned</th></tr></thead>
           <tbody>
-            {LEVELS.map(([level, rate], i) => (
-              <tr key={level}><td>{level}</td><td className="num">{team ? team.levels[i] ?? 0 : '…'}</td><td className="num">{rate}</td></tr>
+            {earnings?.levels.map(({ level, rate, amount }) => (
+              <tr key={level}>
+                <td>Level {level}</td><td className="num">{team ? team.levels[level - 1] ?? 0 : '…'}</td>
+                <td className="num">{Number(rate)}%</td><td className="num">{money(amount)}</td>
+              </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <h2>Commission history</h2>
+      {earnings?.rows.length === 0 && <p>No commission yet. It will be listed here when a payout in your team is approved.</p>}
+      {earnings?.rows.length > 0 && (
+        <div className="table-wrap">
+          <table className="commissions">
+            <thead><tr><th>Payout day</th><th>From</th><th>Level</th><th className="num">Earned</th></tr></thead>
+            <tbody>
+              {earnings.rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{day(r.day)}</td><td>{r.full_name}</td><td>Level {r.level} ({Number(r.rate)}%)</td>
+                  <td className="num">{money(r.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <p className="muted">
-        Referral commissions are not open, so earnings stay at {money(0)}. The proposed rates would
-        apply to genuine product sales. Inviting people does not earn anything by itself.
+        You earn a percentage of each daily payout the admin approves for people in your first four
+        levels. Pending payouts do not count, commission is not guaranteed, and inviting people does
+        not earn anything by itself.
       </p>
     </MemberPage>
-  )
-}
-
-function Member({ name, code, title, count = 0, open, onToggle }) {
-  const content = (
-    <>
-      <span className="round"><Icon name="profile" /></span>
-      <strong>{name}</strong>
-      <small>{code}</small>
-      {count > 0 && <span className="toggle" aria-hidden="true">{open ? '−' : `+${count}`}</span>}
-    </>
-  )
-  if (!count) return <div className="node" title={title}>{content}</div>
-  return (
-    <button type="button" className="node" title={title} aria-expanded={open} onClick={onToggle}>
-      {content}<span className="sr-only">, {count} joined through them</span>
-    </button>
-  )
-}
-
-function Branch({ member, teams }) {
-  const team = teams.get(member.id) ?? []
-  const [open, setOpen] = useState(member.level < 2)
-  return (
-    <li>
-      <Member
-        name={member.full_name} code={member.referral_code} title={`Level ${member.level}, joined ${date(member.created_at)}`}
-        count={team.length} open={open} onToggle={() => setOpen(!open)}
-      />
-      {open && team.length > 0 && <ul>{team.map((m) => <Branch key={m.id} member={m} teams={teams} />)}</ul>}
-    </li>
   )
 }
 
 export function TreeView() {
   const { account } = useMember()
   const team = useTeam()
-  const chart = useRef(null)
-
-  // A wide tree scrolls sideways, so start with "You" in the middle.
-  useEffect(() => {
-    if (chart.current) chart.current.scrollLeft = (chart.current.scrollWidth - chart.current.clientWidth) / 2
-  }, [team])
+  const earnings = useReferralEarnings()
 
   if (!team) return <MemberPage title="Your Network Tree"><p>Loading…</p></MemberPage>
 
   const total = team.levels.reduce((a, b) => a + b, 0)
-  const teams = new Map()
-  for (const m of team.members) teams.set(m.parent_id, [...(teams.get(m.parent_id) ?? []), m])
-  const direct = teams.get(account.id) ?? []
 
   return (
-    <MemberPage title="Your Network Tree" wide>
+    <MemberPage title="Your Network Tree">
       <div className="tree-layout">
         <div>
-          <div className="tree-chart" ref={chart} tabIndex={0} role="group" aria-label="Network tree">
-            <ul>
-              <li>
-                <Member name="You" code={account.referral_code} />
-                {direct.length > 0 && <ul>{direct.map((m) => <Branch key={m.id} member={m} teams={teams} />)}</ul>}
-              </li>
-            </ul>
-          </div>
+          <TreeChart rootId={account.id} name="You" code={account.referral_code} members={team.members} />
           {total === 0 && <p>Nobody has joined yet. <Link to="/my-referrals">Share your referral link</Link> to start your tree.</p>}
           {total > team.members.length && <p className="muted">Showing the first {team.members.length} of {total} people.</p>}
         </div>
@@ -247,13 +289,13 @@ export function TreeView() {
             <dl>
               <div><dt>Total Downline</dt><dd>{total}</dd></div>
               {team.levels.map((count, i) => <div key={i}><dt>Level {i + 1}</dt><dd>{count}</dd></div>)}
-              <div><dt>Total Earnings</dt><dd>{money(0)}</dd></div>
+              <div><dt>Referral Earnings</dt><dd>{earnings ? money(earnings.total) : '…'}</dd></div>
             </dl>
           </section>
           <section className="tree-panel">
             <h2>Tree Rules</h2>
             <ul>
-              {['No limit on direct referrals', 'Unlimited levels, with the first 10 shown here', 'Referral earnings are not open yet'].map((rule) => (
+              {['No limit on direct referrals', 'Unlimited levels, with the first 10 shown here', 'Commission on approved payouts, up to level 4'].map((rule) => (
                 <li key={rule}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="m7 12.500 3.500 3.500L17 9" /></svg>{rule}
                 </li>

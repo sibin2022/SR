@@ -1,3 +1,5 @@
+import asyncio
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,7 +16,11 @@ from .captcha import check_captcha, draw, new_captcha
 from .config import settings
 from .database import get_db
 from .models import ContactMessage, Investment, Plan, Transaction, User
+from .packages import (
+    admin_router as admin_packages_router, list_payouts_daily, router as packages_router,
+)
 from .referrals import company_code, find_referrer, new_code
+from .reports import router as reports_router
 from .roi import credit_income, daily_income, lock_user
 from .schemas import (
     CaptchaOut, ContactIn, DashboardOut, DepositIn, InvestIn, InvestmentOut, LoginIn,
@@ -24,9 +30,20 @@ from .security import (
     COOKIE_NAME, DUMMY_HASH, create_token, current_user, hash_password, verify_password,
 )
 
-app = FastAPI(title="AI RICH MAKER demo API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(list_payouts_daily())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="AI RICH MAKER demo API", lifespan=lifespan)
 app.include_router(account_router)
 app.include_router(admin_router)
+app.include_router(packages_router)
+app.include_router(admin_packages_router)
+app.include_router(reports_router)
 
 
 def start_session(response: Response, user: User) -> None:

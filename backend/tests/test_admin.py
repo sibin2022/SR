@@ -10,7 +10,8 @@ from app.config import settings
 from app.main import app
 
 LOGIN = {"username": "admin", "password": "admin"}
-PRIVATE = ["overview", "users", "messages", "plans"]
+PRIVATE = ["overview", "users", "messages", "plans", "packages", "payouts",
+           "dashboard", "transactions", "reports", "tree", "notifications"]
 
 
 @pytest.fixture(autouse=True)
@@ -33,6 +34,9 @@ def test_private_routes_need_admin(client):  # noqa: F811
             assert c.get(f"/api/admin/{path}").status_code == 401
         assert c.delete("/api/admin/messages/1").status_code == 401
         assert c.put("/api/admin/plans/1", json={}).status_code == 401
+        assert c.post("/api/admin/packages/1/approve").status_code == 401
+        assert c.post("/api/admin/payouts/approve", json={}).status_code == 401
+        assert c.post("/api/admin/payouts/reject", json={}).status_code == 401
     # A user's own login token must not work as an admin token.
     c = TestClient(app, cookies={"admin_session": client.cookies["session"]})
     assert c.get("/api/admin/users").status_code == 401

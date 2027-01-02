@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ago, api, money } from '../api'
+import { ago, api, day, money } from '../api'
 import { PACKAGES } from '../content'
 import { Icon, useMember } from '../MemberLayout'
+import { PayoutFigures, PayoutStatus } from './Member'
 
 const activityIcon = (text) => {
+  if (/payout|commission/.test(text)) return 'earnings'
   if (text.includes('joined with')) return 'referral'
   if (text.includes('package')) return 'package'
   if (text.includes('bank')) return 'bank'
@@ -15,19 +17,27 @@ export default function Dashboard() {
   const { account, load } = useMember()
   const [levels, setLevels] = useState(null)
   const [activity, setActivity] = useState(null)
+  const [payouts, setPayouts] = useState(null)
+  const [commission, setCommission] = useState(0)
 
   useEffect(() => {
     load(async () => {
-      const [team, list] = await Promise.all([api('/account/team'), api('/account/notifications')])
+      const [team, list, paid, referral] = await Promise.all([
+        api('/account/team'), api('/account/notifications'), api('/account/payouts'),
+        api('/account/referral-earnings'),
+      ])
       setLevels(team.levels.length)
       setActivity(list.slice(0, 5))
+      setPayouts(paid)
+      setCommission(Number(referral.total))
     })
   }, [load])
 
-  const price = PACKAGES.find(([name]) => name === account.package)?.[1]
+  const { package: active, requested_package: requested } = account
+  const price = PACKAGES.find(([name]) => name === active)?.[1]
   const tiles = [
-    ['/my-referrals', 'earnings', 'Total Earnings', money(0)],
-    ['/account/package', 'package', 'My Package', account.package ?? 'Choose', price],
+    ['/account/payouts', 'earnings', 'Total Earnings', payouts ? money(Number(payouts.earned) + commission) : '…', commission > 0 && `${money(commission)} from referrals`],
+    ['/account/package', 'package', 'My Package', active ?? requested ?? 'Choose', price ?? (requested && 'Waiting for approval')],
     ['/my-referrals', 'referral', 'Referrals', account.referrals],
     ['/tree', 'tree', 'Tree Level', levels ?? '…'],
   ]
@@ -58,6 +68,27 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+
+      {payouts && (
+        <section>
+          <div className="section-row">
+            <h2>Daily Payouts</h2>
+            <Link to="/account/payouts">View all</Link>
+          </div>
+          <PayoutFigures payouts={payouts} />
+          {payouts.rows.length > 0 && (
+            <ul className="activity">
+              {payouts.rows.slice(0, 3).map((r) => (
+                <li key={r.id}>
+                  <span className="round"><Icon name="earnings" /></span>
+                  <span>{money(r.amount)} for {day(r.day)}</span>
+                  <PayoutStatus status={r.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section>
         <h2>Quick Actions</h2>

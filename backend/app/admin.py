@@ -12,8 +12,7 @@ from sqlalchemy.orm import Session, aliased
 
 from .config import settings
 from .database import get_db
-from .models import ContactMessage, Investment, Plan, User
-from .referrals import company_code
+from .models import ContactMessage, Investment, PackageOrder, Plan, User
 from .schemas import Amount, Out, PlanOut
 
 COOKIE_NAME = "admin_session"
@@ -77,32 +76,13 @@ def logout(response: Response):
 private = APIRouter(dependencies=[Depends(require_admin)])
 
 
-class OverviewOut(BaseModel):
-    users: int
-    active_investments: int
-    invested: Decimal
-    messages: int
-    company_code: str
-
-
-@private.get("/overview", response_model=OverviewOut)
-def overview(db: Session = Depends(get_db)):
-    active = Investment.status == "active"
-    return {
-        "users": db.scalar(select(func.count(User.id))),
-        "active_investments": db.scalar(select(func.count(Investment.id)).where(active)),
-        "invested": db.scalar(select(func.coalesce(func.sum(Investment.amount), 0)).where(active)),
-        "messages": db.scalar(select(func.count(ContactMessage.id))),
-        "company_code": company_code(),
-    }
-
-
 class AdminUserOut(Out):
     id: int
     full_name: str
     email: str
     phone: str | None
-    package: str | None
+    package: str | None  # the active one
+    requested_package: str | None
     referral_code: str
     referred_by: str | None
     balance: Decimal
@@ -111,18 +91,31 @@ class AdminUserOut(Out):
 
 
 @private.get("/users", response_model=list[AdminUserOut])
-def users(q: Annotated[str, Query(max_length=100)] = "", db: Session = Depends(get_db)):
-    """Newest 200 users, optionally filtered by name, email, phone or registration code."""
+def users(
+    q: Annotated[str, Query(max_length=100)] = "",
+    limit: Annotated[int, Query(ge=1, le=200)] = 200,
+    db: Session = Depends(get_db),
+):
+    """Newest users, optionally filtered by name, email, phone or registration code."""
     referrer = aliased(User)
     invested = (
         select(func.coalesce(func.sum(Investment.amount), 0))
         .where(Investment.user_id == User.id, Investment.status == "active")
         .correlate(User).scalar_subquery().label("invested")
     )
+
+    def package(status):
+        return (
+            select(PackageOrder.package)
+            .where(PackageOrder.user_id == User.id, PackageOrder.status == status)
+            .correlate(User).scalar_subquery()
+        )
+
     query = select(
-        User.id, User.full_name, User.email, User.phone, User.package, User.referral_code,
+        User.id, User.full_name, User.email, User.phone, User.referral_code,
+        package("active").label("package"), package("pending").label("requested_package"),
         referrer.referral_code.label("referred_by"), User.balance, User.created_at, invested,
-    ).outerjoin(referrer, User.referred_by_id == referrer.id).order_by(User.id.desc()).limit(200)
+    ).outerjoin(referrer, User.referred_by_id == referrer.id).order_by(User.id.desc()).limit(limit)
     if q.strip():
         term = q.strip()
         query = query.where(or_(

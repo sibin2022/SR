@@ -1,6 +1,6 @@
-"""Pages in the member menu: profile, package, bank details, team and notifications."""
+"""Pages in the member menu: profile, bank details, team and notifications."""
 from datetime import datetime, timezone
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, StringConstraints
@@ -8,7 +8,7 @@ from sqlalchemy import func, literal, select, update
 from sqlalchemy.orm import Session
 
 from .database import get_db
-from .models import BankAccount, Notification, User
+from .models import BankAccount, Notification, PackageOrder, User
 from .schemas import Out, UserOut
 from .security import current_user
 
@@ -34,13 +34,17 @@ class AccountOut(UserOut):
     referral_code: str
     referred_by: str | None  # the referrer's code
     referrals: int
-    package: str | None
+    package: str | None  # the active one, which an admin has approved
+    requested_package: str | None  # waiting for an admin
     bank: BankOut | None
     unread: int
 
 
 @router.get("", response_model=AccountOut)
 def account(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    orders = db.scalars(select(PackageOrder).where(
+        PackageOrder.user_id == user.id, PackageOrder.status.in_(("active", "pending"))))
+    packages = {order.status: order.package for order in orders}
     return {
         "id": user.id,
         "full_name": user.full_name,
@@ -49,27 +53,13 @@ def account(user: User = Depends(current_user), db: Session = Depends(get_db)):
         "referral_code": user.referral_code,
         "referred_by": db.scalar(select(User.referral_code).where(User.id == user.referred_by_id)),
         "referrals": db.scalar(select(func.count(User.id)).where(User.referred_by_id == user.id)),
-        "package": user.package,
+        "package": packages.get("active"),
+        "requested_package": packages.get("pending"),
         "bank": db.get(BankAccount, user.id),
         "unread": db.scalar(
             select(func.count(Notification.id))
             .where(Notification.user_id == user.id, Notification.read_at.is_(None))),
     }
-
-
-class PackageIn(BaseModel):
-    package: Literal["Basic", "Silver", "Gold", "Platinum"]
-
-
-@router.put("/package", status_code=204)
-def choose_package(
-    data: PackageIn, user: User = Depends(current_user), db: Session = Depends(get_db)
-):
-    """Saves the choice only. Packages are not on sale, so nothing is charged."""
-    if user.package != data.package:
-        user.package = data.package
-        notify(db, user.id, f"You chose the {data.package} package. Nothing has been charged.")
-        db.commit()
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]

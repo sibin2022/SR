@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
-    CheckConstraint, DateTime, ForeignKey, Numeric, String, UniqueConstraint, func,
+    CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -23,8 +23,6 @@ class User(Base):
     phone: Mapped[str | None] = mapped_column(String(16))
     balance: Mapped[Decimal] = mapped_column(Money, default=Decimal("0"))
     referral_code: Mapped[str] = mapped_column(String(8), unique=True)
-    # The membership package they chose. Nothing is charged for it.
-    package: Mapped[str | None] = mapped_column(String(20))
     # Empty when the user joined with the company code.
     referred_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -33,7 +31,7 @@ class User(Base):
 
 
 class BankAccount(Base):
-    """Where a member would like to be paid. No payments are made yet."""
+    """Where the admin sends a member's payouts."""
 
     __tablename__ = "bank_accounts"
 
@@ -46,6 +44,73 @@ class BankAccount(Base):
     @property
     def last_digits(self) -> str:
         return self.account_number[-4:]
+
+
+class PackageOrder(Base):
+    """A member's request for a package, and its history once an admin has decided.
+
+    status is pending, active, rejected or ended.
+    """
+
+    __tablename__ = "package_orders"
+    __table_args__ = (
+        Index("one_pending_package", "user_id", unique=True,
+              postgresql_where=text("status = 'pending'")),
+        Index("one_active_package", "user_id", unique=True,
+              postgresql_where=text("status = 'active'")),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    package: Mapped[str] = mapped_column(String(20))
+    price: Mapped[Decimal] = mapped_column(Money)
+    status: Mapped[str] = mapped_column(String(10))
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    active_from: Mapped[date | None]  # the first payout day, the day after approval
+    active_until: Mapped[date | None]  # the last payout day, once it has ended
+
+
+class Payout(Base):
+    """One member's payout for one day. The unique rule stops a day being listed twice.
+
+    status is pending, approved or rejected. Only approved payouts count as earnings.
+    """
+
+    __tablename__ = "payouts"
+    __table_args__ = (UniqueConstraint("order_id", "day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("package_orders.id"))
+    day: Mapped[date]
+    package: Mapped[str] = mapped_column(String(20))
+    price: Mapped[Decimal] = mapped_column(Money)
+    rate: Mapped[Decimal] = mapped_column(Numeric(7, 4))  # percent per day
+    amount: Mapped[Decimal] = mapped_column(Money)
+    status: Mapped[str] = mapped_column(String(10), default="pending", server_default="pending")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Commission(Base):
+    """What one person above a member earns from one approved payout of that member."""
+
+    __tablename__ = "commissions"
+    __table_args__ = (UniqueConstraint("payout_id", "level"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)  # who earns it
+    payout_id: Mapped[int] = mapped_column(ForeignKey("payouts.id"))
+    level: Mapped[int]  # 1 when they referred the member directly
+    rate: Mapped[Decimal] = mapped_column(Numeric(7, 4))  # percent of the payout
+    amount: Mapped[Decimal] = mapped_column(Money)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Notification(Base):

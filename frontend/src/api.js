@@ -31,5 +31,12 @@ export function ago(value) {
   if (minutes > -1440) return relative.format(Math.round(minutes / 60), 'hour')
   return relative.format(Math.round(minutes / 1440), 'day')
 }
+// A calendar day such as 2027-01-31, with no time zone.
+export const day = (value) =>
+  new Date(`${value}T00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })
+// Without the year, for recent dates in narrow tables.
+export const recent = (value) => new Date(value).toLocaleString(undefined, {
+  day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+})
 export const date = (value) =>
   new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })

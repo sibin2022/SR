@@ -138,7 +138,7 @@ def test_captcha():
 def test_old_users_table_is_updated(client):
     with engine.begin() as conn:
         conn.execute(text(
-            "ALTER TABLE users DROP COLUMN phone, DROP COLUMN package, "
+            "ALTER TABLE users DROP COLUMN phone, "
             "DROP COLUMN referral_code, DROP COLUMN referred_by_id"))
     init_db()
     user = profile(client)

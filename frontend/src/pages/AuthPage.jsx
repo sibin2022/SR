@@ -26,7 +26,7 @@ export default function AuthPage({ onLogin }) {
         <Brand />
         <h1>Trade smarter. Think smarter. Grow together.</h1>
         <p className="lead">AI trading indicators, strategies and education.</p>
-        <p>This is a demo. Packages are not on sale yet.</p>
+        <p>Returns are not guaranteed. Trading can result in losses.</p>
       </section>
 
       <main className="auth-form">

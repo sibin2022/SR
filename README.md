@@ -60,7 +60,7 @@ and Privacy. The text and colours follow the AI Rich Maker company presentation.
 - Page text: `frontend/src/pages/InfoPages.jsx` and `Home.jsx`
 - Colours: the top of `frontend/src/styles.css`
 
-Packages are shown as proposals and cannot be bought. Contact messages are saved in the `contact_messages` table; no email is sent.
+The site does not take payments for packages. Contact messages are saved in the `contact_messages` table; no email is sent.
 
 If you are updating an older copy, run `python -m app.init_db` again to add new tables and columns.
 Run `pip install -r requirements.txt` again too.
@@ -78,13 +78,18 @@ Run `pip install -r requirements.txt` again too.
 
 ## Member menu
 
-After logging in, members get: My Profile, Package, Bank Details, Referral & Earnings, Tree View,
-Notifications, Help & Support and Logout. Phones show it under Profile in the bottom bar.
+After logging in, members get: My Profile, Package, Daily Payouts, Bank Details, Referral & Earnings,
+Tree View, Notifications, Help & Support and Logout. Phones show it under Profile in the bottom bar.
 
-- Choosing a package only saves the choice. No payment is taken.
-- Referral earnings always show zero, because commissions are not open.
-- Bank account numbers are stored as plain text in the `bank_accounts` table. The site only shows
-  the last four digits. Encrypt them before collecting real details.
+- Choosing a package sends a request. It starts when an admin approves it on the admin Dashboard or Packages page.
+- A 0.5% payout is listed as pending for each active package every day at 12 midnight, India time, while
+  the back end is running. If it was off, the missed days are added when it starts.
+- An admin pays outside the site, then approves the payout on the Dashboard or Payouts page. Only approved
+  payouts count as earnings. Approval needs a verified net profit, and other days can be rejected.
+- Approving a payout also adds referral commission for the four people above that member: 4%, 3%, 2% and 1%
+  of the payout (`REFERRAL_RATES` in `backend/app/packages.py`). Rejected and pending payouts add none.
+- Bank account numbers are stored as plain text in the `bank_accounts` table. Members see only
+  the last four digits. Admins see the full number while a payout is pending. Encrypt them before collecting real details.
 - The tree shows up to 10 levels and 500 people, with names and codes only.
 
 ## Admin panel
